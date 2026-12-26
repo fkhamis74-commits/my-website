@@ -490,13 +490,6 @@
       margin: 0;
     }
 
-    .reviews-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 18px;
-      margin-bottom: 48px;
-    }
-
     .faq-wrap {
       margin-bottom: 48px;
     }
@@ -2709,31 +2702,6 @@
       color: var(--accent);
     }
 
-    .review-card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 24px;
-      box-shadow: var(--shadow);
-    }
-
-    .review-stars {
-      color: #F5A623;
-      font-size: 1.1rem;
-      margin-bottom: 10px;
-    }
-
-    .review-text {
-      color: var(--text);
-      line-height: 1.7;
-      margin-bottom: 14px;
-      font-style: italic;
-    }
-
-    .review-author {
-      font-weight: 700;
-      color: var(--accent);
-    }
-
     /* ===== Responsive ===== */
     /* ===== Product Status Badges ===== */
     .status-badge {
@@ -3930,6 +3898,14 @@
             </select>
           </div>
           <div class="filter-field">
+            <label data-i18n="productCountryLabel">البلد</label>
+            <select id="countryFilter" onchange="onCountryFilterChange()"></select>
+          </div>
+          <div class="filter-field">
+            <label data-i18n="productLocationLabel">المدينة</label>
+            <select id="cityFilter" onchange="renderInventory()" disabled></select>
+          </div>
+          <div class="filter-field">
             <label data-i18n="sortByLabel">ترتيب حسب</label>
             <select id="sortSelect" onchange="sortProducts()">
               <option value="newest" data-i18n="sortNewestOption">الأحدث</option>
@@ -4181,20 +4157,16 @@
               </select>
             </div>
             <div class="form-group">
-              <label data-i18n="productPriceLabel">السعر (د.إ)</label>
-              <input type="number" id="productPrice" placeholder="مثال: 500" data-i18n-placeholder="productPricePlaceholder" />
+              <label><span data-i18n="productPriceLabel">السعر</span> (<span id="productCurrency">د.إ</span>)</label>
+              <input type="number" id="productPrice" min="0" step="any" placeholder="مثال: 500" data-i18n-placeholder="productPricePlaceholder" />
             </div>
             <div class="form-group">
-              <label data-i18n="productLocationLabel">الموقع / الإمارة</label>
-              <select id="productLocation">
-                <option value="دبي" data-i18n="locationDubai">دبي</option>
-                <option value="أبوظبي" data-i18n="locationAbuDhabi">أبوظبي</option>
-                <option value="الشارقة" data-i18n="locationSharjah">الشارقة</option>
-                <option value="عجمان" data-i18n="locationAjman">عجمان</option>
-                <option value="رأس الخيمة" data-i18n="locationRasAlKhaimah">رأس الخيمة</option>
-                <option value="الفجيرة" data-i18n="locationFujairah">الفجيرة</option>
-                <option value="أم القيوين" data-i18n="locationUmmAlQuwain">أم القيوين</option>
-              </select>
+              <label data-i18n="productCountryLabel">البلد</label>
+              <select id="productCountry" onchange="onProductCountryChange()"></select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="productLocationLabel">المدينة</label>
+              <select id="productLocation"></select>
             </div>
             <div id="accessoryFieldContainer" class="form-group is-hidden">
               <label data-i18n="accessoryTypeLabel">نوع الملحق</label>
@@ -4502,7 +4474,7 @@
         <div class="page-hero-bg hero-bg-about"></div>
         <div class="page-hero-content">
           <h1 data-i18n="aboutTitle">عن الموقع والدعم</h1>
-          <p data-i18n="aboutSubtitle">سوق موثوق للدراجات المستعملة — نربط البائعين بالمشترين</p>
+          <p data-i18n="aboutSubtitle">سوق للدراجات المستعملة وملحقاتها في الإمارات والخليج، يربط البائع بالمشتري مباشرة</p>
         </div>
       </div>
       <div class="container">
@@ -4511,38 +4483,18 @@
         <div class="about-stats-grid">
           <div class="about-stat-card">
             <div class="about-stat-icon"><svg class="icon"><use href="#i-bike"></use></svg></div>
-            <h3 class="about-stat-number">+500</h3>
-            <p class="about-stat-label" data-i18n="aboutStatProducts">منتج متوفر</p>
+            <h3 class="about-stat-number" data-i18n="aboutFreeTitle">مجاني</h3>
+            <p class="about-stat-label" data-i18n="aboutStatProducts">الإعلان والتصفح بدون رسوم</p>
           </div>
           <div class="about-stat-card">
-            <div class="about-stat-icon"><svg class="icon"><use href="#i-users"></use></svg></div>
-            <h3 class="about-stat-number">+2000</h3>
-            <p class="about-stat-label" data-i18n="aboutStatUsers">مستخدم موثوق</p>
+            <div class="about-stat-icon"><svg class="icon"><use href="#i-map-pin"></use></svg></div>
+            <h3 class="about-stat-number" data-i18n="aboutGulfTitle">6 دول خليجية</h3>
+            <p class="about-stat-label" data-i18n="aboutStatUsers">الإمارات، السعودية، قطر، الكويت، البحرين، عُمان</p>
           </div>
           <div class="about-stat-card">
-            <div class="about-stat-icon"><svg class="icon icon-fill"><use href="#i-star"></use></svg></div>
-            <h3 class="about-stat-number">4.9/5</h3>
-            <p class="about-stat-label" data-i18n="aboutStatRating">تقييم عام</p>
-          </div>
-        </div>
-
-        <!-- Customer Reviews -->
-        <h2 class="section-heading"><svg class="icon icon-fill"><use href="#i-star"></use></svg><span data-i18n="customerReviewsHeading">تقييمات العملاء</span></h2>
-        <div class="reviews-grid">
-          <div class="review-card">
-            <div class="review-stars">★★★★★</div>
-            <p class="review-text" data-i18n="review1Text">"تجربة رائعة! وجدت دراجة جبلية بحالة ممتازة بسعر مناسب جداً. البائع كان متعاوناً جداً."</p>
-            <div class="review-author" data-i18n="review1Author">— محمد أحمد، الرياض</div>
-          </div>
-          <div class="review-card">
-            <div class="review-stars">★★★★★</div>
-            <p class="review-text" data-i18n="review2Text">"بعت دراجتي في أقل من أسبوع! الموقع سهل الاستخدام والتواصل مع المشترين مريح جداً."</p>
-            <div class="review-author" data-i18n="review2Author">— فاطمة علي، جدة</div>
-          </div>
-          <div class="review-card">
-            <div class="review-stars">★★★★☆</div>
-            <p class="review-text" data-i18n="review3Text">"دليل المقاسات ساعدني كثيراً في اختيار الحجم الصحيح. شكراً على هذه الخاصية المفيدة!"</p>
-            <div class="review-author" data-i18n="review3Author">— علي محمد، الدمام</div>
+            <div class="about-stat-icon"><svg class="icon"><use href="#i-check-circle"></use></svg></div>
+            <h3 class="about-stat-number" data-i18n="aboutNoFeeTitle">بدون عمولة</h3>
+            <p class="about-stat-label" data-i18n="aboutStatRating">لا نأخذ نسبة من البيع</p>
           </div>
         </div>
 
@@ -4554,7 +4506,7 @@
               <span data-i18n="faqQ1">كيف أبيع دراجتي على الموقع؟</span>
               <span class="faq-chevron">▾</span>
             </button>
-            <div class="faq-answer" data-i18n="faqA1">سجّل حساباً مجانياً، ثم اضغط على "بيع دراجتك" في القائمة العلوية. أضف صور واضحة، اكتب وصفاً دقيقاً وحدد سعراً مناسباً. سيتواصل المهتمون معك مباشرةً عبر المنصة.</div>
+            <div class="faq-answer" data-i18n="faqA1">سجّل حساباً مجانياً، ثم اضغط على "بيع دراجتك" في القائمة العلوية. اختر بلدك ومدينتك، وأضف صورة واضحة ووصفاً دقيقاً، وحدد السعر بعملة بلدك. سيتواصل المهتمون معك مباشرةً عبر المنصة.</div>
           </div>
           <div class="faq-item">
             <button class="faq-question" onclick="toggleFaq(this)">
@@ -4568,14 +4520,14 @@
               <span data-i18n="faqQ3">كيف أضمن جودة الدراجة عند الشراء؟</span>
               <span class="faq-chevron">▾</span>
             </button>
-            <div class="faq-answer" data-i18n="faqA3">راجع صفحة "دليل المقاسات" لنصائح فحص الدراجة. تواصل مع البائع لطلب مزيد من الصور أو الاجتماع الشخصي قبل الشراء. تحقق من تقييم البائع على صفحته.</div>
+            <div class="faq-answer" data-i18n="faqA3">اطلب من البائع صوراً إضافية، وعاين الدراجة بنفسك إن أمكن، ولا تحوّل المبلغ قبل أن تتأكد منها. تجد نصائح الفحص في صفحة "دليل المقاسات".</div>
           </div>
           <div class="faq-item">
             <button class="faq-question" onclick="toggleFaq(this)">
               <span data-i18n="faqQ4">ماذا أفعل إذا واجهت مشكلة مع بائع؟</span>
               <span class="faq-chevron">▾</span>
             </button>
-            <div class="faq-answer" data-i18n="faqA4">تواصل معنا عبر نموذج الدعم أدناه أو عبر البريد الإلكتروني. سنستجيب خلال 24 ساعة وسنساعدك في حل أي نزاع.</div>
+            <div class="faq-answer" data-i18n="faqA4">تواصل معنا عبر نموذج الدعم أدناه أو عبر البريد الإلكتروني.</div>
           </div>
           <div class="faq-item">
             <button class="faq-question" onclick="toggleFaq(this)">
@@ -4583,6 +4535,13 @@
               <span class="faq-chevron">▾</span>
             </button>
             <div class="faq-answer" data-i18n="faqA5">بالتأكيد! يمكنك إضافة الخوذات والكفوف والإضاءة والأحزمة وغيرها من الملحقات بنفس الطريقة.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              <span data-i18n="faqQ6">هل أستطيع البيع أو الشراء من خارج الإمارات؟</span>
+              <span class="faq-chevron">▾</span>
+            </button>
+            <div class="faq-answer" data-i18n="faqA6">نعم، من أي دولة خليجية. يظهر البلد والعملة على كل إعلان، ويتفق البائع والمشتري بينهما على الدفع والتسليم.</div>
           </div>
         </div>
 
@@ -4627,7 +4586,7 @@
       <div class="site-footer-inner">
         <div class="site-footer-col site-footer-brand-col">
           <div class="site-footer-brand">Pedalex</div>
-          <div class="site-footer-tagline" data-i18n="footerTagline">منصة إعلانات مبوبة مستقلة للدراجات الهوائية في الإمارات.</div>
+          <div class="site-footer-tagline" data-i18n="footerTagline">منصة إعلانات مبوبة مستقلة للدراجات الهوائية في الإمارات والخليج.</div>
         </div>
         <nav class="site-footer-col">
           <div class="site-footer-heading" data-i18n="footerLinksHeading">روابط</div>
@@ -4889,22 +4848,26 @@
         feature3Desc: 'نظام تقييم يضمن ثقة المجتمع',
         footerText: 'ابدأ اليوم في استكشاف أفضل العناصر المتوفرة',
         aboutTitle: 'عن الموقع والدعم',
-        aboutSubtitle: 'سوق موثوق للدراجات المستعملة — نربط البائعين بالمشترين',
-        aboutStatProducts: 'منتج متوفر',
-        aboutStatUsers: 'مستخدم موثوق',
-        aboutStatRating: 'تقييم عام',
-        customerReviewsHeading: 'تقييمات العملاء',
+        aboutSubtitle: 'سوق للدراجات المستعملة وملحقاتها في الإمارات والخليج، يربط البائع بالمشتري مباشرة',
+        aboutFreeTitle: 'مجاني',
+        aboutGulfTitle: '6 دول خليجية',
+        aboutNoFeeTitle: 'بدون عمولة',
+        aboutStatProducts: 'الإعلان والتصفح بدون رسوم',
+        aboutStatUsers: 'الإمارات، السعودية، قطر، الكويت، البحرين، عُمان',
+        aboutStatRating: 'لا نأخذ نسبة من البيع',
         faqHeading: 'الأسئلة الشائعة',
         faqQ1: 'كيف أبيع دراجتي على الموقع؟',
-        faqA1: 'سجّل حساباً مجانياً، ثم اضغط على "بيع دراجتك" في القائمة العلوية. أضف صور واضحة، اكتب وصفاً دقيقاً وحدد سعراً مناسباً. سيتواصل المهتمون معك مباشرةً عبر المنصة.',
+        faqA1: 'سجّل حساباً مجانياً، ثم اضغط على "بيع دراجتك" في القائمة العلوية. اختر بلدك ومدينتك، وأضف صورة واضحة ووصفاً دقيقاً، وحدد السعر بعملة بلدك. سيتواصل المهتمون معك مباشرةً عبر المنصة.',
         faqQ2: 'هل الشراء والبيع مجاني؟',
         faqA2: 'نعم، إضافة الإعلانات وتصفح المنتجات مجاني تماماً. المنصة تربطك بالبائعين مباشرةً دون عمولات.',
         faqQ3: 'كيف أضمن جودة الدراجة عند الشراء؟',
-        faqA3: 'راجع صفحة "دليل المقاسات" لنصائح فحص الدراجة. تواصل مع البائع لطلب مزيد من الصور أو الاجتماع الشخصي قبل الشراء. تحقق من تقييم البائع على صفحته.',
+        faqA3: 'اطلب من البائع صوراً إضافية، وعاين الدراجة بنفسك إن أمكن، ولا تحوّل المبلغ قبل أن تتأكد منها. تجد نصائح الفحص في صفحة "دليل المقاسات".',
         faqQ4: 'ماذا أفعل إذا واجهت مشكلة مع بائع؟',
-        faqA4: 'تواصل معنا عبر نموذج الدعم أدناه أو عبر البريد الإلكتروني. سنستجيب خلال 24 ساعة وسنساعدك في حل أي نزاع.',
+        faqA4: 'تواصل معنا عبر نموذج الدعم أدناه أو عبر البريد الإلكتروني.',
         faqQ5: 'هل يمكنني إضافة ملحقات ومعدات وليس فقط دراجات؟',
         faqA5: 'بالتأكيد! يمكنك إضافة الخوذات والكفوف والإضاءة والأحزمة وغيرها من الملحقات بنفس الطريقة.',
+        faqQ6: 'هل أستطيع البيع أو الشراء من خارج الإمارات؟',
+        faqA6: 'نعم، من أي دولة خليجية. يظهر البلد والعملة على كل إعلان، ويتفق البائع والمشتري بينهما على الدفع والتسليم.',
         socialFollowHeading: 'تابعنا',
         contactHeading: 'تواصل معنا',
         contactNameLabel: 'اسمك',
@@ -4973,7 +4936,7 @@
             '<h4>1. طبيعة المنصة</h4>' +
             '<p>Pedalex سوق إعلانات مبوّبة يربط بائعين ومشترين مستقلين لبيع وشراء الدراجات ومعداتها. المنصة لا تملك أي من المنتجات المعروضة ولا تتوسط بالمدفوعات — التواصل والاتفاق على السعر والدفع يتم مباشرة بين البائع والمشتري عبر واتساب.</p>' +
             '<h4>2. مراجعة الإعلانات</h4>' +
-            '<p>كل إعلان جديد يخضع لمراجعة فريق الإدارة قبل نشره للتأكد من مطابقته لسياسات الموقع، وقد يُرفض أو يُطلب من البائع تعديله قبل النشر.</p>' +
+            '<p>كل إعلان جديد أو معدّل يمر بفحص آلي قبل نشره. ما يستوفي المعايير يُنشر مباشرة، والباقي يراجعه فريق الإدارة، وقد يُرفض أو يُطلب من البائع تعديله.</p>' +
             '<h4>3. إخلاء المسؤولية</h4>' +
             '<p>المنصة غير مسؤولة عن حالة أو سلامة أو أصل ملكية أي دراجة معروضة. يتحمل المشتري مسؤولية فحص المنتج شخصيًا أو عبر فني مختص والتأكد منه قبل إتمام أي عملية شراء أو تحويل مالي.</p>' +
             '<h4>4. التزامات البائع</h4>' +
@@ -4981,13 +4944,13 @@
           privacyTitle: 'سياسة الخصوصية',
           privacyBody:
             '<h4>1. البيانات التي نجمعها</h4>' +
-            '<p>عند إنشاء حساب، نجمع الاسم والبريد الإلكتروني ورقم الهاتف. عند إضافة إعلان، نجمع تفاصيل المنتج ووصفه وصوره وموقعه (الإمارة).</p>' +
+            '<p>عند إنشاء حساب، نجمع الاسم والبريد الإلكتروني ورقم الهاتف. عند إضافة إعلان، نجمع تفاصيل المنتج ووصفه وصوره وموقعه (البلد والمدينة).</p>' +
             '<h4>2. كيف نستخدم بياناتك</h4>' +
             '<p>يُستخدم رقم هاتفك لتفعيل زر التواصل المباشر عبر واتساب بينك وبين المشترين المهتمين. تُستخدم بيانات حسابك لتسجيل الدخول وعرض إعلاناتك ورسائلك.</p>' +
             '<h4>3. مشاركة البيانات</h4>' +
             '<p>لا نبيع بياناتك ولا نشاركها مع أي جهة خارجية لأغراض تسويقية. بياناتك تبقى ضمن نطاق الموقع فقط.</p>' +
             '<h4>4. المساعد الذكي</h4>' +
-            '<p>عند استخدامك ميزة الدردشة الذكية، تُرسل رسائلك إلى مزوّد خدمة الذكاء الاصطناعي (Anthropic) لغرض توليد الرد فقط.</p>' +
+            '<p>عند استخدامك ميزة الدردشة الذكية، تُرسل رسائلك إلى مزوّد خدمة الذكاء الاصطناعي (Anthropic) لغرض توليد الرد فقط. وعند إضافة إعلان أو تعديله، تُرسل إليه تفاصيل المنتج وصورته لفحص الإعلان قبل نشره.</p>' +
             '<h4>5. التخزين المحلي بالمتصفح/التطبيق</h4>' +
             '<p>نستخدم التخزين المحلي (localStorage) على جهازك لحفظ رسائلك مع البائعين/المشترين وتفضيلات العرض (اللغة، الوضع الليلي) — هذي البيانات تبقى على جهازك فقط وما تُرسل لأي سيرفر.</p>' +
             '<h4>6. الاحتفاظ بالبيانات وحذف الحساب</h4>' +
@@ -4997,7 +4960,7 @@
             '<h4>8. تواصل معنا</h4>' +
             '<p>لأي استفسار متعلق بالخصوصية أو بياناتك، تواصل معنا عبر: pedalexbikes@gmail.com</p>',
         },
-        footerTagline: 'منصة إعلانات مبوبة مستقلة للدراجات الهوائية في الإمارات.',
+        footerTagline: 'منصة إعلانات مبوبة مستقلة للدراجات الهوائية في الإمارات والخليج.',
         footerLinksHeading: 'روابط',
         footerConnectHeading: 'تواصل معنا',
         footerTermsLink: 'الشروط والأحكام',
@@ -5047,16 +5010,13 @@
         conditionExcellent: 'ممتازة',
         conditionGood: 'جيدة',
         conditionAcceptable: 'مقبولة',
-        productPriceLabel: 'السعر (د.إ)',
+        productPriceLabel: 'السعر',
         productPricePlaceholder: 'مثال: 500',
-        productLocationLabel: 'الموقع / الإمارة',
-        locationDubai: 'دبي',
-        locationAbuDhabi: 'أبوظبي',
-        locationSharjah: 'الشارقة',
-        locationAjman: 'عجمان',
-        locationRasAlKhaimah: 'رأس الخيمة',
-        locationFujairah: 'الفجيرة',
-        locationUmmAlQuwain: 'أم القيوين',
+        productCountryLabel: 'البلد',
+        countryAllOption: 'كل الدول',
+        cityAllOption: 'كل المدن',
+        submitPublishedSuccess: '✅ تم نشر إعلانك!',
+        productLocationLabel: 'المدينة',
         accessoryTypeLabel: 'نوع الملحق',
         accessoryHelmet: 'خوذة',
         accessoryTires: 'إطارات',
@@ -5252,7 +5212,6 @@
         sizeFieldLabel: 'المقاس',
         frameFieldLabel: 'الهيكل',
         conditionFieldLabel: 'الحالة',
-        locationNotSpecified: 'الموقع غير محدد',
         notSpecified: 'غير محدد',
         contactLabel: 'تواصل',
         contactShortLabel: 'تواصل',
@@ -5308,12 +5267,6 @@
         tip5Desc: 'اجلس على الدراجة وتحقق من أن ركبتك لها انحناء طفيف عند الدواسة السفلية. اضبط ارتفاع المقعد والمقود حسب جسمك.',
         sizeCalcResultPrefix: 'المقاس المناسب لك',
         frameSizeLabel: 'حجم الإطار',
-        review1Text: '"تجربة رائعة! وجدت دراجة جبلية بحالة ممتازة بسعر مناسب جداً. البائع كان متعاوناً جداً."',
-        review1Author: '— محمد أحمد، الرياض',
-        review2Text: '"بعت دراجتي في أقل من أسبوع! الموقع سهل الاستخدام والتواصل مع المشترين مريح جداً."',
-        review2Author: '— فاطمة علي، جدة',
-        review3Text: '"دليل المقاسات ساعدني كثيراً في اختيار الحجم الصحيح. شكراً على هذه الخاصية المفيدة!"',
-        review3Author: '— علي محمد، الدمام',
         productTypeBike: 'دراجة هوائية',
         productTypeAccessory: 'ملحق',
         conditionBadgeLabel: 'الحالة',
@@ -5398,22 +5351,26 @@
         feature3Desc: 'A transparent rating system built on community trust',
         footerText: 'Start today and discover the best listings available',
         aboutTitle: 'About & Support',
-        aboutSubtitle: 'A trusted marketplace for used bikes connecting sellers and buyers',
-        aboutStatProducts: 'Available products',
-        aboutStatUsers: 'Trusted users',
-        aboutStatRating: 'Overall rating',
-        customerReviewsHeading: 'Customer Reviews',
+        aboutSubtitle: 'A marketplace for used bikes and gear in the UAE and the Gulf, connecting sellers and buyers directly',
+        aboutFreeTitle: 'Free',
+        aboutGulfTitle: '6 Gulf countries',
+        aboutNoFeeTitle: 'No commission',
+        aboutStatProducts: 'No fees to list or browse',
+        aboutStatUsers: 'UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, Oman',
+        aboutStatRating: 'We take no cut of the sale',
         faqHeading: 'Frequently Asked Questions',
         faqQ1: 'How do I sell my bike on the website?',
-        faqA1: 'Create a free account, then click "Sell your bike" from the top menu. Add clear photos, write an accurate description, and set a fair price. Interested buyers can contact you directly on the platform.',
+        faqA1: 'Create a free account, then click "Sell your bike" from the top menu. Choose your country and city, add a clear photo and an accurate description, and set the price in your own currency. Interested buyers can contact you directly on the platform.',
         faqQ2: 'Is buying and selling free?',
         faqA2: 'Yes, posting listings and browsing products is completely free. The platform connects you directly with sellers without commissions.',
         faqQ3: 'How can I ensure bike quality before buying?',
-        faqA3: 'Check the Size Guide page for pre-purchase inspection tips. Ask the seller for more photos or arrange an in-person meeting before buying. Review the seller rating on their profile.',
+        faqA3: 'Ask the seller for more photos, see the bike in person if you can, and do not transfer money before you are sure of it. The Size Guide page has inspection tips.',
         faqQ4: 'What if I face an issue with a seller?',
-        faqA4: 'Contact us using the support form below or by email. We respond within 24 hours and help resolve disputes.',
+        faqA4: 'Contact us using the support form below or by email.',
         faqQ5: 'Can I list accessories and gear, not just bikes?',
         faqA5: 'Absolutely. You can list helmets, gloves, lights, straps, and other cycling accessories the same way.',
+        faqQ6: 'Can I buy or sell from outside the UAE?',
+        faqA6: 'Yes, from any Gulf country. Every listing shows its country and currency, and the buyer and seller agree on payment and delivery between them.',
         socialFollowHeading: 'Follow Us',
         contactHeading: 'Contact Us',
         contactNameLabel: 'Your Name',
@@ -5482,7 +5439,7 @@
             '<h4>1. What this platform is</h4>' +
             '<p>Pedalex is a classifieds marketplace connecting independent buyers and sellers of bikes and cycling gear. The platform does not own any listed item and does not process payments — contact, price agreement, and payment happen directly between buyer and seller over WhatsApp.</p>' +
             '<h4>2. Listing review</h4>' +
-            '<p>Every new listing is reviewed by our admin team before it goes live, to confirm it follows site policy. A listing may be rejected or sent back to the seller for changes.</p>' +
+            '<p>Every new or edited listing goes through an automatic check. Listings that meet the criteria go live right away. Our admin team reviews the rest, and may reject a listing or send it back to the seller for changes.</p>' +
             '<h4>3. Disclaimer</h4>' +
             '<p>The platform is not responsible for the condition, safety, or ownership history of any listed bike. Buyers are responsible for inspecting an item themselves, or through a qualified mechanic, before completing any purchase or payment.</p>' +
             '<h4>4. Seller obligations</h4>' +
@@ -5490,13 +5447,13 @@
           privacyTitle: 'Privacy Policy',
           privacyBody:
             '<h4>1. What we collect</h4>' +
-            '<p>When you create an account, we collect your name, email, and phone number. When you post a listing, we collect the item\'s details, description, photos, and location (Emirate).</p>' +
+            '<p>When you create an account, we collect your name, email, and phone number. When you post a listing, we collect the item\'s details, description, photos, and location (country and city).</p>' +
             '<h4>2. How we use your data</h4>' +
             '<p>Your phone number powers the direct WhatsApp contact button between you and interested buyers. Your account data is used to sign you in and show your own listings and messages.</p>' +
             '<h4>3. Data sharing</h4>' +
             '<p>We do not sell your data or share it with any third party for marketing purposes. Your data stays within the site.</p>' +
             '<h4>4. The AI assistant</h4>' +
-            '<p>When you use the chat assistant, your messages are sent to our AI provider (Anthropic) solely to generate a reply.</p>' +
+            '<p>When you use the chat assistant, your messages are sent to our AI provider (Anthropic) solely to generate a reply. When you post or edit a listing, its details and photo are sent there to check it before it goes live.</p>' +
             '<h4>5. Local storage</h4>' +
             '<p>We use your browser/app\'s local storage to keep your messages with buyers/sellers and your display preferences (language, dark mode) on your own device — this data stays on your device and is never sent to any server.</p>' +
             '<h4>6. Data retention & account deletion</h4>' +
@@ -5506,7 +5463,7 @@
             '<h4>8. Contact us</h4>' +
             '<p>For any privacy question or data request, reach us at: pedalexbikes@gmail.com</p>',
         },
-        footerTagline: 'An independent classifieds platform for bikes in the UAE.',
+        footerTagline: 'An independent classifieds platform for bikes in the UAE and the Gulf.',
         footerLinksHeading: 'Links',
         footerConnectHeading: 'Connect',
         footerTermsLink: 'Terms & Conditions',
@@ -5556,16 +5513,13 @@
         conditionExcellent: 'Excellent',
         conditionGood: 'Good',
         conditionAcceptable: 'Acceptable',
-        productPriceLabel: 'Price (AED)',
+        productPriceLabel: 'Price',
         productPricePlaceholder: 'Example: 500',
-        productLocationLabel: 'Location / Emirate',
-        locationDubai: 'Dubai',
-        locationAbuDhabi: 'Abu Dhabi',
-        locationSharjah: 'Sharjah',
-        locationAjman: 'Ajman',
-        locationRasAlKhaimah: 'Ras Al Khaimah',
-        locationFujairah: 'Fujairah',
-        locationUmmAlQuwain: 'Umm Al Quwain',
+        productCountryLabel: 'Country',
+        countryAllOption: 'All countries',
+        cityAllOption: 'All cities',
+        submitPublishedSuccess: '✅ Your listing is live!',
+        productLocationLabel: 'City',
         accessoryTypeLabel: 'Accessory Type',
         accessoryHelmet: 'Helmet',
         accessoryTires: 'Tires',
@@ -5761,7 +5715,6 @@
         sizeFieldLabel: 'Size',
         frameFieldLabel: 'Frame',
         conditionFieldLabel: 'Condition',
-        locationNotSpecified: 'Location not specified',
         notSpecified: 'N/A',
         contactLabel: 'Contact',
         contactShortLabel: 'Contact',
@@ -5817,12 +5770,6 @@
         tip5Desc: 'Sit on the bike and verify a slight knee bend at the bottom pedal position. Adjust saddle and handlebar height to fit your body.',
         sizeCalcResultPrefix: 'Recommended size for you',
         frameSizeLabel: 'Frame size',
-        review1Text: '"Great experience! I found a mountain bike in excellent condition at a very fair price. The seller was very cooperative."',
-        review1Author: '— Mohammed Ahmed, Riyadh',
-        review2Text: '"I sold my bike in less than a week. The site is easy to use and communication with buyers is very smooth."',
-        review2Author: '— Fatimah Ali, Jeddah',
-        review3Text: '"The size guide helped me choose the right fit. Thanks for this very useful feature!"',
-        review3Author: '— Ali Mohammed, Dammam',
         productTypeBike: 'Bicycle',
         productTypeAccessory: 'Accessory',
         conditionBadgeLabel: 'Condition',
@@ -6402,6 +6349,8 @@
         }
       });
 
+      renderLocationOptions();
+
       // Re-render dynamic content so runtime-generated strings follow the active language.
       if (currentUser) {
         renderInventory();
@@ -6545,7 +6494,6 @@
       const normalizedCondition = normalizeConditionValue(product.condition);
       const savePct = normalizedCondition === 'excellent' ? 15 : normalizedCondition === 'good' ? 30 : 50;
       const originalPrice = Math.round(product.price * (1 + savePct / 100) / 10) * 10;
-      const currency = currentLanguage === 'ar' ? 'د.إ' : 'AED';
       const status = product.availability || 'available';
       const statusClass = ['available', 'reserved', 'sold'].includes(status) ? status : 'available';
       const ratingText = String(product.sellerRating || '5').includes('★') ? String(product.sellerRating) : `★ ${product.sellerRating || 5}`;
@@ -6560,8 +6508,8 @@
         </div>
       `;
       document.getElementById('modalTitle').textContent = localizedName;
-      document.getElementById('modalPrice').textContent = `${product.price} ${currency}`;
-      document.getElementById('modalOriginalPrice').textContent = `${originalPrice} ${currency}`;
+      document.getElementById('modalPrice').textContent = formatPrice(product);
+      document.getElementById('modalOriginalPrice').textContent = formatPrice(product, originalPrice);
       document.getElementById('modalSaveBadge').textContent = `${t('modalSavePrefix', currentLanguage === 'ar' ? 'وفّر' : 'Save')} ${savePct}%`;
       document.getElementById('modalSellerName').textContent = localizeSellerName(product);
       document.getElementById('modalSellerRating').textContent = ratingText;
@@ -6604,11 +6552,10 @@
       const product = products.find(p => p.id === productId);
       if (!product) return;
       const name = localizeProductText(product, 'name', 'nameEn') || product.name;
-      const currency = currentLanguage === 'ar' ? 'د.إ' : 'AED';
       // Hash-based deep link — checked on load by openSharedProductFromHash()
       // — so a shared link actually opens the right listing, not just the homepage.
       const shareUrl = `${location.origin}${location.pathname}#product-${productId}`;
-      const shareText = `${name} — ${product.price} ${currency}`;
+      const shareText = `${name} — ${formatPrice(product)}`;
 
       if (navigator.share) {
         try {
@@ -6913,6 +6860,97 @@
       }
     }
 
+    // ===== GULF COUNTRIES, CITIES AND CURRENCIES =====
+    // Keep in step with GULF_COUNTRIES in server.js, which has the final say on
+    // what a listing's currency is. City names are stored in Arabic on the
+    // listing, with the English name beside it in locationEn.
+    // aedRate is approximate and only used to compare prices (sorting): every
+    // price is shown in the seller's own currency, never converted.
+    const GULF_COUNTRIES = {
+      AE: { ar: 'الإمارات', en: 'UAE', currency: 'AED', symbolAr: 'د.إ', aedRate: 1, cities: [
+        ['دبي', 'Dubai'], ['أبوظبي', 'Abu Dhabi'], ['الشارقة', 'Sharjah'], ['عجمان', 'Ajman'],
+        ['رأس الخيمة', 'Ras Al Khaimah'], ['الفجيرة', 'Fujairah'], ['أم القيوين', 'Umm Al Quwain']] },
+      SA: { ar: 'السعودية', en: 'Saudi Arabia', currency: 'SAR', symbolAr: 'ر.س', aedRate: 0.98, cities: [
+        ['الرياض', 'Riyadh'], ['جدة', 'Jeddah'], ['مكة المكرمة', 'Makkah'], ['المدينة المنورة', 'Madinah'],
+        ['الدمام', 'Dammam'], ['الخبر', 'Khobar'], ['الظهران', 'Dhahran'], ['الطائف', 'Taif'], ['بريدة', 'Buraidah'],
+        ['تبوك', 'Tabuk'], ['أبها', 'Abha'], ['حائل', 'Hail'], ['جازان', 'Jazan'], ['نجران', 'Najran'], ['أخرى', 'Other']] },
+      QA: { ar: 'قطر', en: 'Qatar', currency: 'QAR', symbolAr: 'ر.ق', aedRate: 1.01, cities: [
+        ['الدوحة', 'Doha'], ['الريان', 'Al Rayyan'], ['الوكرة', 'Al Wakrah'], ['لوسيل', 'Lusail'], ['الخور', 'Al Khor'],
+        ['أم صلال', 'Umm Salal'], ['الشمال', 'Al Shamal'], ['أخرى', 'Other']] },
+      KW: { ar: 'الكويت', en: 'Kuwait', currency: 'KWD', symbolAr: 'د.ك', aedRate: 12, cities: [
+        ['العاصمة', 'Capital'], ['حولي', 'Hawalli'], ['الفروانية', 'Farwaniya'], ['الأحمدي', 'Ahmadi'],
+        ['الجهراء', 'Jahra'], ['مبارك الكبير', 'Mubarak Al-Kabeer']] },
+      BH: { ar: 'البحرين', en: 'Bahrain', currency: 'BHD', symbolAr: 'د.ب', aedRate: 9.77, cities: [
+        ['المنامة', 'Manama'], ['المحرق', 'Muharraq'], ['الرفاع', 'Riffa'], ['مدينة حمد', 'Hamad Town'],
+        ['مدينة عيسى', 'Isa Town'], ['سترة', 'Sitra'], ['أخرى', 'Other']] },
+      OM: { ar: 'عُمان', en: 'Oman', currency: 'OMR', symbolAr: 'ر.ع', aedRate: 9.55, cities: [
+        ['مسقط', 'Muscat'], ['السيب', 'Seeb'], ['صحار', 'Sohar'], ['صلالة', 'Salalah'], ['نزوى', 'Nizwa'],
+        ['صور', 'Sur'], ['البريمي', 'Al Buraimi'], ['أخرى', 'Other']] },
+    };
+
+    // Listings from before the Gulf expansion carry no country: all are UAE.
+    function productCountryCode(product) {
+      return Object.hasOwn(GULF_COUNTRIES, product.country) ? product.country : 'AE';
+    }
+
+    function currencyLabel(countryCode) {
+      const c = GULF_COUNTRIES[countryCode];
+      return currentLanguage === 'ar' ? c.symbolAr : c.currency;
+    }
+
+    function formatPrice(product, amount = product.price) {
+      return `${amount} ${currencyLabel(productCountryCode(product))}`;
+    }
+
+    function priceInAed(product) {
+      return Number(product.price || 0) * GULF_COUNTRIES[productCountryCode(product)].aedRate;
+    }
+
+    function formatLocation(product) {
+      const country = GULF_COUNTRIES[productCountryCode(product)][currentLanguage === 'ar' ? 'ar' : 'en'];
+      const city = localizeProductText(product, 'location', 'locationEn');
+      if (!city || product.location === 'أخرى') return country;
+      return currentLanguage === 'ar' ? `${city}، ${country}` : `${city}, ${country}`;
+    }
+
+    function fillSelect(select, options, allLabel) {
+      const previous = select.value;
+      select.innerHTML = (allLabel ? `<option value="">${escapeHtml(allLabel)}</option>` : '') +
+        options.map(([value, label]) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join('');
+      if (options.some(([value]) => value === previous)) select.value = previous;
+    }
+
+    function cityOptions(countryCode) {
+      return GULF_COUNTRIES[countryCode].cities.map(([ar, en]) => [ar, currentLanguage === 'ar' ? ar : en]);
+    }
+
+    function onProductCountryChange() {
+      const code = document.getElementById('productCountry').value;
+      fillSelect(document.getElementById('productLocation'), cityOptions(code));
+      document.getElementById('productCurrency').textContent = currencyLabel(code);
+    }
+
+    function refreshCityFilter() {
+      const code = document.getElementById('countryFilter').value;
+      const citySelect = document.getElementById('cityFilter');
+      fillSelect(citySelect, code ? cityOptions(code) : [], t('cityAllOption', 'All cities'));
+      citySelect.disabled = !code;
+    }
+
+    function onCountryFilterChange() {
+      refreshCityFilter();
+      renderInventory();
+    }
+
+    // Also called on every language change, and keeps the current choices.
+    function renderLocationOptions() {
+      const countries = Object.entries(GULF_COUNTRIES).map(([code, c]) => [code, currentLanguage === 'ar' ? c.ar : c.en]);
+      fillSelect(document.getElementById('productCountry'), countries);
+      fillSelect(document.getElementById('countryFilter'), countries, t('countryAllOption', 'All countries'));
+      onProductCountryChange();
+      refreshCityFilter();
+    }
+
     // ===== PRODUCTS =====
     async function addProduct() {
       const name = document.getElementById('productName').value;
@@ -6927,7 +6965,7 @@
       const accessoryType = document.getElementById('accessoryType').value;
       const location = document.getElementById('productLocation').value;
 
-      if (!name || !price) {
+      if (!name || !(Number(price) > 0)) {
         alert(t('requiredFieldsAlert', 'Please fill required fields'));
         return;
       }
@@ -6938,13 +6976,8 @@
       const colorEn = autoTranslateTextByGlossary(color, 'en');
       const modelEn = autoTranslateTextByGlossary(model, 'en');
       const sellerNameEn = autoTranslateTextByGlossary(currentUser.name, 'en');
-      // A fixed lookup (not the glossary translator) since this is a closed
-      // set of 7 emirate names, not free text.
-      const UAE_EMIRATES_EN = {
-        'دبي': 'Dubai', 'أبوظبي': 'Abu Dhabi', 'الشارقة': 'Sharjah', 'عجمان': 'Ajman',
-        'رأس الخيمة': 'Ras Al Khaimah', 'الفجيرة': 'Fujairah', 'أم القيوين': 'Umm Al Quwain',
-      };
-      const locationEn = UAE_EMIRATES_EN[location] || location;
+      const country = document.getElementById('productCountry').value;
+      const locationEn = (GULF_COUNTRIES[country].cities.find(([ar]) => ar === location) || [])[1] || location;
 
       // id/createdAt are assigned server-side (POST /api/products) so two
       // concurrent submissions can never collide on a client-generated id.
@@ -6963,6 +6996,7 @@
         notes,
         notesEn,
         image,
+        country,
         location,
         locationEn,
         accessoryType: type === 'accessory' ? accessoryType : null,
@@ -6985,7 +7019,7 @@
       submitBtn.disabled = true;
       submitBtn.textContent = t('publishingButton', '⏳ Publishing...');
 
-      let created = false;
+      let created = null;
       try {
         const res = await fetch(`${API_BASE}/api/products`, {
           method: 'POST',
@@ -6995,8 +7029,8 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         // Refetch rather than just appending the response — picks up
         // whatever other visitors changed too, not just this submission.
+        created = await res.json();
         await loadProducts();
-        created = true;
       } catch (e) {
         console.error('Error creating product:', e);
         alert(currentLanguage === 'ar'
@@ -7009,7 +7043,9 @@
       if (!created) return;
 
       clearForm();
-      alert(t('submitReviewSuccess', '✅ Product submitted for review!\nAdmin will review and publish it after approval.'));
+      alert(created.status === 'approved'
+        ? t('submitPublishedSuccess', '✅ Your listing is live!')
+        : t('submitReviewSuccess', '✅ Product submitted for review!\nAdmin will review and publish it after approval.'));
       renderInventory();
       renderUserProfile();
 
@@ -7036,11 +7072,29 @@
       if (input.files && input.files[0]) {
         const reader = new FileReader();
         reader.onload = (e) => {
-          const img = document.createElement('img');
-          img.src = e.target.result;
-          const preview = document.getElementById('imagePreview');
-          preview.innerHTML = '';
-          preview.appendChild(img);
+          const showPreview = (src) => {
+            const img = document.createElement('img');
+            img.src = src;
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+            preview.appendChild(img);
+          };
+          // Shrink phone photos before upload: full-size ones are slow to send
+          // and too large for the automatic check to look at.
+          const full = new Image();
+          full.onload = () => {
+            const scale = Math.min(1, 1600 / Math.max(full.naturalWidth, full.naturalHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(full.naturalWidth * scale);
+            canvas.height = Math.round(full.naturalHeight * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(full, 0, 0, canvas.width, canvas.height);
+            showPreview(canvas.toDataURL('image/jpeg', 0.85));
+          };
+          full.onerror = () => showPreview(e.target.result);
+          full.src = e.target.result;
         };
         reader.readAsDataURL(input.files[0]);
       }
@@ -7099,6 +7153,11 @@
         filtered = filtered.filter(p => sizeRe.test(String(p.size || '')));
       }
 
+      const countryFilter = document.getElementById('countryFilter').value;
+      const cityFilter = document.getElementById('cityFilter').value;
+      if (countryFilter) filtered = filtered.filter(p => productCountryCode(p) === countryFilter);
+      if (countryFilter && cityFilter) filtered = filtered.filter(p => p.location === cityFilter);
+
       if (searchQuery) {
         const q = searchQuery.toLowerCase();
         filtered = filtered.filter(p =>
@@ -7109,13 +7168,15 @@
           (p.sellerNameEn || '').toLowerCase().includes(q) ||
           (p.location || '').toLowerCase().includes(q) ||
           (p.locationEn || '').toLowerCase().includes(q) ||
+          GULF_COUNTRIES[productCountryCode(p)].ar.includes(q) ||
+          GULF_COUNTRIES[productCountryCode(p)].en.toLowerCase().includes(q) ||
           (p.notes || '').toLowerCase().includes(q) ||
           (p.notesEn || '').toLowerCase().includes(q)
         );
       }
 
       if (currentSort === 'price') {
-        filtered = [...filtered].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+        filtered = [...filtered].sort((a, b) => priceInAed(a) - priceInAed(b));
       } else if (currentSort === 'name') {
         filtered = [...filtered].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'));
       } else {
@@ -7165,14 +7226,13 @@
         ? Number(product.originalPrice)
         : Math.round(Number(product.price || 0) * (1 + savePct / 100) / 10) * 10;
 
-      const currency = currentLanguage === 'ar' ? 'د.إ' : 'AED';
       const saveTxt = currentLanguage === 'ar' ? `وفّر ${savePct}%` : `Save ${savePct}%`;
       // Availability (for-sale state) is tracked separately from `status` (moderation state)
       // so an approved listing shows "Available" instead of "Published".
       const status = product.availability || 'available';
       const statusClass = ['available', 'reserved', 'sold'].includes(status) ? status : 'available';
       const conditionText = localizeCondition(product.condition);
-      const locationText = localizeProductText(product, 'location', 'locationEn') || t('locationNotSpecified', 'Location not specified');
+      const locationText = formatLocation(product);
       const frameText = translateMaterial(product.frameMaterial);
       const ratingText = String(product.sellerRating || '5').includes('★') ? String(product.sellerRating) : `★ ${product.sellerRating || 5}`;
       const localizedSellerName = localizeSellerName(product);
@@ -7205,8 +7265,8 @@
             </div>
             <div class="product-price-contact-row" onclick="event.stopPropagation()">
               <div class="product-price-block">
-                <span class="product-price">${escapeHtml(product.price)} ${currency}</span>
-                ${originalPrice ? `<span class="price-original">${escapeHtml(originalPrice)} ${currency}</span>` : ''}
+                <span class="product-price">${escapeHtml(formatPrice(product))}</span>
+                ${originalPrice ? `<span class="price-original">${escapeHtml(formatPrice(product, originalPrice))}</span>` : ''}
               </div>
               <div class="product-contact-actions">
                 ${whatsappLink ? `<a class="btn-whatsapp btn-whatsapp-icon" href="${escapeHtml(whatsappLink)}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp" onclick="event.stopPropagation()">${icon('message')}</a>` : ''}
@@ -7226,7 +7286,7 @@
         <div class="product-row-main">
           <h3 class="product-row-title">${escapeHtml(localizedName)}</h3>
           <p class="product-row-seller">${escapeHtml(localizedSellerName)}</p>
-          <p class="product-row-price">${escapeHtml(product.price)} ${currentLanguage === 'ar' ? 'د.إ' : 'AED'}</p>
+          <p class="product-row-price">${escapeHtml(formatPrice(product))}</p>
         </div>
         <div>
           <button class="action-btn contact-btn" onclick="startConversation(${product.id})">${t('contactShortLabel', 'Contact')}</button>
@@ -8105,7 +8165,7 @@
                 <h3 class="product-title">${escapeHtml(localizedProductName)}</h3>
                 <div class="product-details">
                   ${escapeHtml(getTranslatedLabel('size', t('sizeFieldLabel', 'Size')))}: ${escapeHtml(localizeProductText(product, 'size', 'sizeEn') || product.size || '')} &nbsp;·&nbsp;
-                  ${escapeHtml(getTranslatedLabel('price', t('priceLabel', 'Price')))}: ${escapeHtml(product.price)} ${currentLanguage === 'ar' ? 'د.إ' : 'AED'}
+                  ${escapeHtml(getTranslatedLabel('price', t('priceLabel', 'Price')))}: ${escapeHtml(formatPrice(product))}
                 </div>
                 ${notesHtml}
               </div>
@@ -8226,7 +8286,8 @@
                 ${icon('user')} ${escapeHtml(localizeSellerName(p))} &nbsp;·&nbsp;
                 ${icon('package')} ${(p.type === 'bike' || ['road', 'mountain', 'hybrid', 'electric'].includes(p.type)) ? t('productTypeBike', 'Bicycle') : t('productTypeAccessory', 'Accessory')} &nbsp;·&nbsp;
                 ${icon('ruler')} ${escapeHtml(localizeProductText(p, 'size', 'sizeEn') || p.size || '—')} &nbsp;·&nbsp;
-                ${icon('dollar')} ${escapeHtml(p.price)} ${currentLanguage === 'ar' ? 'د.إ' : 'AED'} &nbsp;·&nbsp;
+                ${icon('dollar')} ${escapeHtml(formatPrice(p))} &nbsp;·&nbsp;
+                ${icon('map-pin')} ${escapeHtml(formatLocation(p))} &nbsp;·&nbsp;
                 ${icon('tag')} ${t('conditionBadgeLabel', 'Condition')}: ${escapeHtml(localizeCondition(p.condition))}
               </div>
               ${localizeProductText(p, 'notes', 'notesEn') ? `<div class="review-product-notes has-icon">${icon('file-text')}${escapeHtml(localizeProductText(p, 'notes', 'notesEn'))}</div>` : ''}
@@ -8261,7 +8322,7 @@
         <tr>
           <td>${escapeHtml(localizeProductText(product, 'name', 'nameEn') || product.name)} <span class="status-badge status-badge-sm ${product.status === 'approved' ? 'status-approved' : 'status-rejected'}">${product.status === 'approved' ? icon('check-circle') + ' ' + t('publishedTag', 'Published') : icon('x-circle') + ' ' + t('rejectedTag', 'Rejected')}</span>${product.aiDecision === 'approve' && product.status === 'approved' ? `<span class="status-badge status-badge-sm status-ai-approved" title="${escapeHtml(product.aiReason || '')}">${icon('check-circle')} ${t('aiApprovedTag', 'AI-approved')}</span>` : ''}${product.source === 'whatsapp' ? `<span class="status-badge status-badge-sm status-whatsapp-source">${icon('message')} ${t('whatsappSourceTag', 'Via WhatsApp')}</span>` : ''}</td>
           <td>${escapeHtml(localizeSellerName(product))}</td>
-          <td>${escapeHtml(product.price)}</td>
+          <td>${escapeHtml(formatPrice(product))}</td>
           <td><button class="delete-btn" onclick="deleteProduct(${product.id})">${t('deleteText', 'Delete')}</button></td>
         </tr>
       `).join('');
