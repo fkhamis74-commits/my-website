@@ -147,8 +147,9 @@ function serveStatic(req, res) {
 const SYSTEM_PROMPT =
   'You are a friendly, concise assistant embedded on "Pedalex" ' +
   '(a used-bicycle marketplace website). Help visitors with things like: how ' +
-  'to list a bike for sale, how to browse/filter listings, how messaging a ' +
-  'seller works, and general questions about buying or selling a used bike ' +
+  'to list a bike for sale (it needs an account), how to browse/filter ' +
+  'listings (no account needed), how to contact a seller (the WhatsApp button ' +
+  'on the listing opens a chat with them), and general questions about buying or selling a used bike ' +
   'safely. Reply in the same language the visitor writes in (Arabic or ' +
   'English). Keep answers short — a few sentences unless the visitor clearly ' +
   'wants more detail. If asked something unrelated to the site or bikes, ' +
@@ -251,6 +252,13 @@ const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
 const rateLimitHits = new Map(); // ip -> [timestamps]
 
+// Behind Render every connection comes from its proxy, so the socket address
+// would put all visitors in one shared bucket. Cloudflare, in front of Render,
+// sets CF-Connecting-IP itself and overwrites any value a visitor sends.
+function clientIp(req) {
+  return req.headers['cf-connecting-ip'] || req.socket.remoteAddress || 'unknown';
+}
+
 function isRateLimited(ip, hitsMap = rateLimitHits, max = RATE_LIMIT_MAX_REQUESTS) {
   const now = Date.now();
   const hits = (hitsMap.get(ip) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
@@ -295,7 +303,7 @@ function validateMessages(messages) {
 }
 
 async function handleChat(req, res) {
-  const ip = req.socket.remoteAddress || 'unknown';
+  const ip = clientIp(req);
   if (isRateLimited(ip)) {
     res.writeHead(429, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Too many requests — please slow down.' }));
@@ -692,7 +700,7 @@ const CONTACT_MAX_BODY_BYTES = 20_000; // plain text fields only
 // Reply-To set to the visitor's own address, so answering them is just
 // hitting Reply. No account/auth needed — anyone can reach out.
 async function handleContact(req, res) {
-  const ip = req.socket.remoteAddress || 'unknown';
+  const ip = clientIp(req);
   if (isRateLimited(ip, contactRateLimitHits, CONTACT_RATE_LIMIT_MAX_REQUESTS)) {
     sendJson(res, 429, { error: 'Too many messages — please slow down.' });
     return;
@@ -1025,8 +1033,28 @@ function sendUnauthorized(res) {
   sendJson(res, 401, { error: 'Sign in required.' });
 }
 
+// For anything that publishes content or joins a ride: a guest session is
+// anonymous and leaves no way to reach the person, so it isn't enough.
+function requireAccount(req, res) {
+  const user = getAuthUser(req);
+  if (!user) { sendUnauthorized(res); return null; }
+  if (user.isGuest) { sendJson(res, 403, { error: 'Create an account first.' }); return null; }
+  return user;
+}
+
+// Everything a visitor sends that other visitors will see goes through these,
+// so a stored record always holds the types the pages expect.
+function cleanText(value, max = 200) {
+  return typeof value === 'string' || typeof value === 'number' ? String(value).trim().slice(0, max) : '';
+}
+
+function cleanNumber(value, min, max, fallback) {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+}
+
 async function handleRegister(req, res) {
-  const ip = req.socket.remoteAddress || 'unknown';
+  const ip = clientIp(req);
   if (isRateLimited(ip, authRateLimitHits, AUTH_RATE_LIMIT_MAX_REQUESTS)) {
     sendJson(res, 429, { error: 'Too many attempts — please slow down.' });
     return;
@@ -1073,7 +1101,7 @@ async function handleRegister(req, res) {
 }
 
 async function handleLogin(req, res) {
-  const ip = req.socket.remoteAddress || 'unknown';
+  const ip = clientIp(req);
   if (isRateLimited(ip, authRateLimitHits, AUTH_RATE_LIMIT_MAX_REQUESTS)) {
     sendJson(res, 429, { error: 'Too many attempts — please slow down.' });
     return;
@@ -1098,6 +1126,10 @@ async function handleLogin(req, res) {
 }
 
 async function handleGuestLogin(req, res) {
+  if (isRateLimited(clientIp(req), authRateLimitHits, AUTH_RATE_LIMIT_MAX_REQUESTS)) {
+    sendJson(res, 429, { error: 'Too many attempts — please slow down.' });
+    return;
+  }
   let body = {};
   try {
     body = await readJsonBody(req, AUTH_MAX_BODY_BYTES);
@@ -1253,7 +1285,7 @@ async function handleDeleteUser(req, res, id) {
 // that token is generated here and mailed out; nothing about it is ever
 // returned in this response.
 async function handleForgotPassword(req, res) {
-  const ip = req.socket.remoteAddress || 'unknown';
+  const ip = clientIp(req);
   if (isRateLimited(ip, authRateLimitHits, AUTH_RATE_LIMIT_MAX_REQUESTS)) {
     sendJson(res, 429, { error: 'Too many attempts — please slow down.' });
     return;
@@ -1296,7 +1328,7 @@ async function handleForgotPassword(req, res) {
 // second attempt with the same link gets the same "invalid" response as a
 // token that never existed.
 async function handleResetPassword(req, res) {
-  const ip = req.socket.remoteAddress || 'unknown';
+  const ip = clientIp(req);
   if (isRateLimited(ip, authRateLimitHits, AUTH_RATE_LIMIT_MAX_REQUESTS)) {
     sendJson(res, 429, { error: 'Too many attempts — please slow down.' });
     return;
@@ -1342,6 +1374,10 @@ async function handleResetPassword(req, res) {
 // no real proof of phone ownership, same trust level as before this
 // migration, just no longer exposing the raw email or the full user list.
 async function handleForgotUsername(req, res) {
+  if (isRateLimited(clientIp(req), authRateLimitHits, AUTH_RATE_LIMIT_MAX_REQUESTS)) {
+    sendJson(res, 429, { error: 'Too many attempts — please slow down.' });
+    return;
+  }
   let body;
   try {
     body = await readJsonBody(req, AUTH_MAX_BODY_BYTES);
@@ -1420,8 +1456,24 @@ function readJsonBody(req, maxBytes) {
   });
 }
 
+// What one viewer may see of a listing: admins and its seller get all of it,
+// everyone else only published listings, without the seller's email or the
+// moderation notes. sellerPhone stays, since the WhatsApp button needs it.
+// Listings from before moderation existed have no status and count as published.
+function canManageProduct(product, user) {
+  return !!user && (user.isAdmin || String(product.sellerId) === String(user.id));
+}
+
+function productForViewer(product, user) {
+  if (canManageProduct(product, user)) return product;
+  if (product.status && product.status !== 'approved') return null;
+  const { sellerEmail, adminNotes, aiDecision, aiReason, ...visible } = product;
+  return visible;
+}
+
 async function handleGetProducts(req, res) {
-  sendJson(res, 200, loadProductsFromDisk());
+  const user = getAuthUser(req);
+  sendJson(res, 200, loadProductsFromDisk().map((p) => productForViewer(p, user)).filter(Boolean));
 }
 
 // ---- Countries and currencies ------------------------------------------------
@@ -1429,12 +1481,12 @@ async function handleGetProducts(req, res) {
 // follows its country. aedRate is approximate and only used to compare prices
 // across currencies (search, moderation thresholds), never shown to anyone.
 const GULF_COUNTRIES = {
-  AE: { name: 'UAE', currency: 'AED', phonePrefix: '971', aedRate: 1, cities: ['دبي', 'أبوظبي', 'الشارقة', 'عجمان', 'رأس الخيمة', 'الفجيرة', 'أم القيوين'] },
-  SA: { name: 'Saudi Arabia', currency: 'SAR', phonePrefix: '966', aedRate: 0.98, cities: ['الرياض', 'جدة', 'مكة المكرمة', 'المدينة المنورة', 'الدمام', 'الخبر', 'الظهران', 'الطائف', 'بريدة', 'تبوك', 'أبها', 'حائل', 'جازان', 'نجران', 'أخرى'] },
-  QA: { name: 'Qatar', currency: 'QAR', phonePrefix: '974', aedRate: 1.01, cities: ['الدوحة', 'الريان', 'الوكرة', 'لوسيل', 'الخور', 'أم صلال', 'الشمال', 'أخرى'] },
-  KW: { name: 'Kuwait', currency: 'KWD', phonePrefix: '965', aedRate: 12, cities: ['العاصمة', 'حولي', 'الفروانية', 'الأحمدي', 'الجهراء', 'مبارك الكبير'] },
-  BH: { name: 'Bahrain', currency: 'BHD', phonePrefix: '973', aedRate: 9.77, cities: ['المنامة', 'المحرق', 'الرفاع', 'مدينة حمد', 'مدينة عيسى', 'سترة', 'أخرى'] },
-  OM: { name: 'Oman', currency: 'OMR', phonePrefix: '968', aedRate: 9.55, cities: ['مسقط', 'السيب', 'صحار', 'صلالة', 'نزوى', 'صور', 'البريمي', 'أخرى'] },
+  AE: { name: 'UAE', currency: 'AED', phonePrefix: '971', phoneLength: 9, aedRate: 1, cities: ['دبي', 'أبوظبي', 'الشارقة', 'عجمان', 'رأس الخيمة', 'الفجيرة', 'أم القيوين'] },
+  SA: { name: 'Saudi Arabia', currency: 'SAR', phonePrefix: '966', phoneLength: 9, aedRate: 0.98, cities: ['الرياض', 'جدة', 'مكة المكرمة', 'المدينة المنورة', 'الدمام', 'الخبر', 'الظهران', 'الطائف', 'بريدة', 'تبوك', 'أبها', 'حائل', 'جازان', 'نجران', 'أخرى'] },
+  QA: { name: 'Qatar', currency: 'QAR', phonePrefix: '974', phoneLength: 8, aedRate: 1.01, cities: ['الدوحة', 'الريان', 'الوكرة', 'لوسيل', 'الخور', 'أم صلال', 'الشمال', 'أخرى'] },
+  KW: { name: 'Kuwait', currency: 'KWD', phonePrefix: '965', phoneLength: 8, aedRate: 12, cities: ['العاصمة', 'حولي', 'الفروانية', 'الأحمدي', 'الجهراء', 'مبارك الكبير'] },
+  BH: { name: 'Bahrain', currency: 'BHD', phonePrefix: '973', phoneLength: 8, aedRate: 9.77, cities: ['المنامة', 'المحرق', 'الرفاع', 'مدينة حمد', 'مدينة عيسى', 'سترة', 'أخرى'] },
+  OM: { name: 'Oman', currency: 'OMR', phonePrefix: '968', phoneLength: 8, aedRate: 9.55, cities: ['مسقط', 'السيب', 'صحار', 'صلالة', 'نزوى', 'صور', 'البريمي', 'أخرى'] },
 };
 
 // Listings with no country (older ones, and the phone apps built before the
@@ -1445,6 +1497,27 @@ function countryCodeOf(product) {
 
 function priceInAed(product) {
   return Number(product.price) * GULF_COUNTRIES[countryCodeOf(product)].aedRate;
+}
+
+// Turns a number as people type it ("050 123 4567", "+971 50...", "٠٥٠...")
+// into "+<country code><number>", which is what a wa.me link needs. A number
+// without a country code is read as local to the listing's country. Returns ''
+// if it can't be a real number. Keep in step with normalizePhone in index.html.
+function normalizePhone(phone, countryCode) {
+  const latin = String(phone || '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+  const digits = latin.replace(/\D/g, '');
+  const international = latin.startsWith('+') || digits.startsWith('00');
+  const full = digits.replace(/^00/, '');
+  for (const { phonePrefix, phoneLength } of Object.values(GULF_COUNTRIES)) {
+    if (!full.startsWith(phonePrefix)) continue;
+    const local = full.slice(phonePrefix.length).replace(/^0+/, '');
+    if (local.length === phoneLength) return `+${phonePrefix}${local}`;
+    if (international) return '';
+  }
+  if (international) return /^[1-9]\d{7,14}$/.test(full) ? `+${full}` : '';
+  const { phonePrefix, phoneLength } = GULF_COUNTRIES[countryCode];
+  const local = digits.replace(/^0+/, '');
+  return local.length === phoneLength ? `+${phonePrefix}${local}` : '';
 }
 
 // ---- Automatic moderation for new and edited listings -------------------------
@@ -1598,13 +1671,22 @@ const SELLER_CONTENT_FIELDS = [
 ];
 const SELLER_CONTACT_FIELDS = ['sellerName', 'sellerNameEn', 'sellerPhone', 'sellerEmail'];
 
+const PRODUCT_IMAGE_PATTERN = /^data:image\/(?:jpeg|png|gif|webp);base64,[A-Za-z0-9+/=]+$/;
+
+function cleanProductField(field, value) {
+  if (field === 'price') return cleanNumber(value, 0, 100_000_000, 0);
+  if (field === 'image') return PRODUCT_IMAGE_PATTERN.test(String(value)) ? value : '';
+  if (field === 'availability') return ['available', 'reserved', 'sold'].includes(value) ? value : 'available';
+  return cleanText(value, field === 'notes' || field === 'notesEn' ? 3000 : 200);
+}
+
 function pickFields(source, fields) {
-  return Object.fromEntries(fields.filter((f) => f in source).map((f) => [f, source[f]]));
+  return Object.fromEntries(fields.filter((f) => f in source).map((f) => [f, cleanProductField(f, source[f])]));
 }
 
 async function handleCreateProduct(req, res) {
-  const user = getAuthUser(req);
-  if (!user) { sendUnauthorized(res); return; }
+  const user = requireAccount(req, res);
+  if (!user) return;
   let body;
   try {
     body = await readJsonBody(req, PRODUCT_MAX_BODY_BYTES);
@@ -1628,6 +1710,12 @@ async function handleCreateProduct(req, res) {
   };
   newProduct.country = countryCodeOf(newProduct);
   newProduct.currency = GULF_COUNTRIES[newProduct.country].currency;
+
+  newProduct.sellerPhone = normalizePhone(newProduct.sellerPhone, newProduct.country);
+  if (!newProduct.sellerPhone) {
+    sendJson(res, 400, { error: 'Enter a valid WhatsApp number.', code: 'invalid_phone' });
+    return;
+  }
 
   await applyModeration(newProduct);
 
@@ -1662,10 +1750,10 @@ async function handleUpdateProduct(req, res, id) {
   // server computes the new value itself rather than trusting a
   // client-supplied number.
   const isFavoriteOnly = Object.keys(body).length === 1 && 'favorites' in body;
-  if (isFavoriteOnly) {
+  if (isFavoriteOnly && productForViewer(product, user)) {
     products[idx] = { ...product, favorites: (product.favorites || 0) + 1 };
     saveProductsToDisk(products);
-    sendJson(res, 200, products[idx]);
+    sendJson(res, 200, productForViewer(products[idx], user));
     return;
   }
 
@@ -1684,6 +1772,14 @@ async function handleUpdateProduct(req, res, id) {
   if ('country' in changes) {
     updated.country = countryCodeOf(updated);
     updated.currency = GULF_COUNTRIES[updated.country].currency;
+  }
+
+  if ('sellerPhone' in changes) {
+    updated.sellerPhone = normalizePhone(updated.sellerPhone, countryCodeOf(updated));
+    if (!updated.sellerPhone) {
+      sendJson(res, 400, { error: 'Enter a valid WhatsApp number.', code: 'invalid_phone' });
+      return;
+    }
   }
 
   // A seller who changes what an approved listing says goes through the checks
@@ -1756,13 +1852,44 @@ function saveRidesToDisk(rides) {
   fs.writeFileSync(RIDES_FILE, JSON.stringify(rides, null, 2));
 }
 
+const RIDE_CHOICES = {
+  difficulty: ['easy', 'medium', 'hard'],
+  bikeType: ['road', 'mtb', 'any'],
+  gender: ['mixed', 'male', 'female'],
+  level: ['beginner', 'intermediate', 'advanced'],
+};
+const RIDE_TEXT_FIELDS = ['title', 'track', 'location', 'startPoint', 'date', 'time', 'speed'];
+
+// The descriptive fields present in `body`, each forced to its proper type.
+// Participants and join requests are handled separately.
+function pickRideFields(body) {
+  const out = {};
+  for (const f of RIDE_TEXT_FIELDS) if (f in body) out[f] = cleanText(body[f]);
+  for (const [f, choices] of Object.entries(RIDE_CHOICES)) {
+    if (f in body) out[f] = choices.includes(body[f]) ? body[f] : choices[0];
+  }
+  if ('notes' in body) out.notes = cleanText(body.notes, 2000);
+  if ('distance' in body) out.distance = cleanNumber(body.distance, 0, 2000, 0);
+  if ('maxParticipants' in body) out.maxParticipants = Math.round(cleanNumber(body.maxParticipants, 1, 500, 8));
+  return out;
+}
+
+// Join requests carry a private note, so only the organizer (and admins) see
+// them all; anyone else sees just their own.
+function rideForViewer(ride, user) {
+  if (user && (user.isAdmin || String(ride.organizerId) === String(user.id))) return ride;
+  const own = (ride.pendingRequests || []).filter((r) => user && String(r.userId) === String(user.id));
+  return { ...ride, pendingRequests: own };
+}
+
 async function handleGetRides(req, res) {
-  sendJson(res, 200, loadRidesFromDisk());
+  const user = getAuthUser(req);
+  sendJson(res, 200, loadRidesFromDisk().map((r) => rideForViewer(r, user)));
 }
 
 async function handleCreateRide(req, res) {
-  const user = getAuthUser(req);
-  if (!user) { sendUnauthorized(res); return; }
+  const user = requireAccount(req, res);
+  if (!user) return;
   let body;
   try {
     body = await readJsonBody(req, RIDE_MAX_BODY_BYTES);
@@ -1777,7 +1904,7 @@ async function handleCreateRide(req, res) {
   // always starts with them as the sole participant and no requests yet —
   // otherwise a request body could forge fake pre-existing requests.
   const newRide = {
-    ...body,
+    ...pickRideFields({ distance: 0, maxParticipants: 8, ...body }),
     id: Date.now(),
     createdAt: new Date().toISOString(),
     organizerId: user.id,
@@ -1790,37 +1917,49 @@ async function handleCreateRide(req, res) {
   sendJson(res, 201, newRide);
 }
 
-// A non-organizer is only ever allowed to touch their own entry in
-// `participants`/`pendingRequests` (join, leave, or cancel their own
-// request) — never anyone else's, and never any other field. Returns true
-// if `body` only makes changes of that shape relative to `ride`.
-function isSelfServiceRideEdit(ride, body, userId) {
-  const allowedKeys = ['participants', 'pendingRequests'];
-  for (const key of Object.keys(body)) {
-    if (!allowedKeys.includes(key)) return false;
+// Works out the next participants/pendingRequests lists. Clients send whole
+// arrays, but only *which* entries they contain counts: the entries themselves
+// always come from what is stored or from the signed-in user, never the body.
+//   organizer: may drop anyone, and may accept someone who asked to join
+//   others:    may ask to join, cancel their own request, or leave
+function nextRidePeople(ride, body, user, isOrganizer) {
+  const participants = ride.participants || [];
+  const pending = ride.pendingRequests || [];
+  const sameUser = (a, b) => String(a) === String(b);
+  const has = (list, userId) => list.some((e) => e && sameUser(e.userId, userId));
+  const wantedParticipants = Array.isArray(body.participants) ? body.participants : null;
+  const wantedPending = Array.isArray(body.pendingRequests) ? body.pendingRequests : null;
+
+  if (isOrganizer) {
+    const kept = wantedParticipants ? participants.filter((p) => has(wantedParticipants, p.userId)) : participants;
+    const accepted = wantedParticipants
+      ? pending.filter((r) => has(wantedParticipants, r.userId) && !has(participants, r.userId))
+      : [];
+    const nextParticipants = [...kept, ...accepted.map((r) => ({ userId: r.userId, name: r.name }))];
+    return {
+      participants: nextParticipants,
+      pendingRequests: pending.filter((r) =>
+        !has(nextParticipants, r.userId) && (!wantedPending || has(wantedPending, r.userId))),
+    };
   }
-  for (const key of allowedKeys) {
-    if (!(key in body)) continue;
-    const before = ride[key] || [];
-    const after = body[key] || [];
-    if (!Array.isArray(after)) return false;
-    const stringify = (arr) => new Set(arr.map((e) => JSON.stringify(e)));
-    const beforeSet = stringify(before);
-    const afterSet = stringify(after);
-    const touched = [
-      ...before.filter((e) => !afterSet.has(JSON.stringify(e))),
-      ...after.filter((e) => !beforeSet.has(JSON.stringify(e))),
-    ];
-    for (const entry of touched) {
-      if (String(entry.userId) !== String(userId)) return false;
-    }
+
+  const leaving = wantedParticipants && !has(wantedParticipants, user.id);
+  const nextParticipants = leaving ? participants.filter((p) => !sameUser(p.userId, user.id)) : participants;
+  let nextPending = pending;
+  if (wantedPending) {
+    const others = pending.filter((r) => !sameUser(r.userId, user.id));
+    const request = wantedPending.find((r) => r && sameUser(r.userId, user.id));
+    nextPending = request && !has(nextParticipants, user.id)
+      ? [...others, pending.find((r) => sameUser(r.userId, user.id)) ||
+          { id: Date.now(), userId: user.id, name: user.name, note: cleanText(request.note, 500) }]
+      : others;
   }
-  return true;
+  return { participants: nextParticipants, pendingRequests: nextPending };
 }
 
 async function handleUpdateRide(req, res, id) {
-  const user = getAuthUser(req);
-  if (!user) { sendUnauthorized(res); return; }
+  const user = requireAccount(req, res);
+  if (!user) return;
   let body;
   try {
     body = await readJsonBody(req, RIDE_MAX_BODY_BYTES);
@@ -1837,20 +1976,22 @@ async function handleUpdateRide(req, res, id) {
   const ride = rides[idx];
   const isOrganizer = String(ride.organizerId) === String(user.id);
 
-  if (!isOrganizer && !user.isAdmin && !isSelfServiceRideEdit(ride, body, user.id)) {
+  const canManage = isOrganizer || user.isAdmin;
+  const peopleOnly = Object.keys(body).every((key) => key === 'participants' || key === 'pendingRequests');
+  if (!canManage && !peopleOnly) {
     sendJson(res, 403, {
       error: 'You can only join, leave, or cancel your own request — only the organizer can change other details.',
     });
     return;
   }
 
-  // Partial merge (PATCH semantics) — the client computes the next
-  // participants/pendingRequests array (join/leave/accept/reject all just
-  // send the updated array) and this merges it in. id/organizerId never
-  // change after creation.
-  rides[idx] = { ...ride, ...body, id: ride.id, organizerId: ride.organizerId };
+  rides[idx] = {
+    ...ride,
+    ...(canManage ? pickRideFields(body) : {}),
+    ...nextRidePeople(ride, body, user, canManage),
+  };
   saveRidesToDisk(rides);
-  sendJson(res, 200, rides[idx]);
+  sendJson(res, 200, rideForViewer(rides[idx], user));
 }
 
 async function handleDeleteRide(req, res, id) {
@@ -1899,13 +2040,35 @@ function saveClubsToDisk(clubs) {
   fs.writeFileSync(CLUBS_FILE, JSON.stringify(clubs, null, 2));
 }
 
+// Only real WhatsApp addresses may sit behind a club's join button. Returns ''
+// for anything else.
+const WHATSAPP_HOSTS = ['chat.whatsapp.com', 'wa.me', 'whatsapp.com', 'www.whatsapp.com', 'api.whatsapp.com'];
+
+function cleanWhatsAppLink(value) {
+  const text = cleanText(value, 500);
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`);
+    return url.protocol === 'https:' && WHATSAPP_HOSTS.includes(url.hostname) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function pickClubFields(body) {
+  const out = {};
+  for (const f of ['name', 'locationBadge', 'level', 'schedule']) if (f in body) out[f] = cleanText(body[f]);
+  if ('description' in body) out.description = cleanText(body.description, 2000);
+  if ('whatsappLink' in body) out.whatsappLink = cleanWhatsAppLink(body.whatsappLink);
+  return out;
+}
+
 async function handleGetClubs(req, res) {
   sendJson(res, 200, loadClubsFromDisk());
 }
 
 async function handleCreateClub(req, res) {
-  const user = getAuthUser(req);
-  if (!user) { sendUnauthorized(res); return; }
+  const user = requireAccount(req, res);
+  if (!user) return;
   let body;
   try {
     body = await readJsonBody(req, CLUB_MAX_BODY_BYTES);
@@ -1913,9 +2076,14 @@ async function handleCreateClub(req, res) {
     sendJson(res, e.status || 400, { error: e.message });
     return;
   }
+  const fields = pickClubFields({ whatsappLink: '', ...body });
+  if (!fields.whatsappLink) {
+    sendJson(res, 400, { error: 'Enter a valid WhatsApp link.', code: 'invalid_whatsapp_link' });
+    return;
+  }
   const clubs = loadClubsFromDisk();
   const newClub = {
-    ...body,
+    ...fields,
     id: Date.now(),
     createdAt: new Date().toISOString(),
     ownerId: user.id,
@@ -1946,7 +2114,12 @@ async function handleUpdateClub(req, res, id) {
     sendJson(res, 403, { error: 'You can only edit your own club.' });
     return;
   }
-  clubs[idx] = { ...clubs[idx], ...body, id: clubs[idx].id, ownerId: clubs[idx].ownerId };
+  const changes = pickClubFields(body);
+  if ('whatsappLink' in changes && !changes.whatsappLink) {
+    sendJson(res, 400, { error: 'Enter a valid WhatsApp link.', code: 'invalid_whatsapp_link' });
+    return;
+  }
+  clubs[idx] = { ...clubs[idx], ...changes };
   saveClubsToDisk(clubs);
   sendJson(res, 200, clubs[idx]);
 }

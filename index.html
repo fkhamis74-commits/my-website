@@ -214,7 +214,7 @@
     .hero-bg-add { background-image: url('https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=1400'); }
     .hero-bg-rides { background-image: url('https://images.unsplash.com/photo-1517649763962-0c623066013b?w=1400'); }
     .hero-bg-profile { background-image: url('https://images.unsplash.com/photo-1530143311094-34d807799e8f?w=1400'); }
-    .hero-bg-messages { background-image: url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1400'); }
+
     .hero-bg-admin { background-image: url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1400'); }
 
     .hero-chip {
@@ -492,11 +492,6 @@
 
     .faq-wrap {
       margin-bottom: 48px;
-    }
-
-    .no-messages {
-      text-align: center;
-      color: var(--muted);
     }
 
     /* Header & Navigation */
@@ -1382,13 +1377,6 @@
       font-size: 0.8rem;
     }
 
-    .message-seller-info {
-      background: var(--bg);
-      padding: 12px;
-      border-radius: 8px;
-      margin-top: 12px;
-      font-size: 0.9rem;
-    }
 
     .review-product-title {
       font-size: 1rem;
@@ -1630,18 +1618,7 @@
     }
 
     /* Messages Page */
-    .messages-container {
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 20px;
-      height: 600px;
-    }
 
-    .message-list {
-      background: var(--card);
-      border-radius: 12px;
-      overflow-y: auto;
-    }
 
     /* ===== AK Bikes Page Hero ===== */
     .page-hero {
@@ -1876,104 +1853,19 @@
     }
     .section-heading .icon { color: var(--accent); }
 
-    .message-item {
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      transition: all 0.3s;
-    }
 
-    .message-item:hover {
-      background: var(--bg);
-    }
 
-    .message-item.active {
-      background: rgba(37, 99, 235, 0.1);
-      border-left: 3px solid var(--accent);
-    }
 
-    .message-item-name {
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
 
-    .message-item-preview {
-      font-size: 0.9rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
 
-    .message-thread {
-      background: var(--card);
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-    }
 
-    .message-header {
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-      font-weight: 600;
-      color: var(--text);
-    }
 
-    .message-content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
 
-    .message-bubble {
-      max-width: 70%;
-      padding: 12px 16px;
-      border-radius: 12px;
-      word-wrap: break-word;
-    }
 
-    .message-sent {
-      background: var(--accent);
-      color: white;
-      align-self: flex-start;
-    }
 
-    .message-received {
-      background: var(--bg);
-      color: var(--text);
-      align-self: flex-end;
-    }
 
-    .message-input {
-      padding: 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 8px;
-    }
 
-    .message-input input {
-      flex: 1;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: inherit;
-    }
 
-    .message-input button {
-      padding: 10px 20px;
-      background: var(--accent);
-      color: white;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
 
     /* Add Item Page */
     .form-section {
@@ -2459,25 +2351,13 @@
       flex: 1;
     }
 
-    /* Same "Contact Seller" green as the card buttons — scoped by ID since
-       this button also carries the generic .btn class (blue by default). */
-    #modalContactBtn {
-      background: #059669;
-      box-shadow: 0 4px 16px rgba(5, 150, 105, 0.35);
-    }
-
-    #modalContactBtn:hover {
-      background: #047857;
-      box-shadow: 0 8px 24px rgba(5, 150, 105, 0.45);
-    }
-
     .modal-fav-btn {
       width: auto;
       padding: 14px 20px;
     }
 
-    /* WhatsApp contact — external handoff via wa.me, alongside (not instead
-       of) the site's internal messaging system. */
+    /* WhatsApp contact — external handoff via wa.me, the only way buyers
+       reach sellers. */
     .btn-whatsapp {
       display: inline-flex;
       align-items: center;
@@ -2505,11 +2385,10 @@
       box-shadow: 0 6px 16px rgba(37, 211, 102, 0.45);
     }
 
-    /* Compact icon-only variant used on product cards */
-    .btn-whatsapp-icon {
-      width: 40px;
-      height: 40px;
-      font-size: 1.1rem;
+    /* Labelled variant used on product cards and list rows */
+    .btn-whatsapp-card {
+      padding: 10px 18px;
+      font-size: 0.85rem;
     }
 
     .product-contact-actions {
@@ -3479,10 +3358,6 @@
         grid-template-columns: 1fr;
       }
 
-      .messages-container {
-        grid-template-columns: 1fr;
-        height: auto;
-      }
 
       .modal-spec-grid {
         grid-template-columns: 1fr;
@@ -3508,7 +3383,7 @@
        One shared set of line icons (24x24, stroke = currentColor) so buttons,
        nav, and headings stop relying on OS emoji (which render differently on
        every device and sometimes show as a blank box). Reference an icon with
-       <svg class="icon"><use href="#i-NAME"></use></svg> in static markup, or
+       <svg viewBox="0 0 24 24" class="icon"><use href="#i-NAME"></use></svg> in static markup, or
        icon('NAME') in JS-built HTML. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
@@ -3561,16 +3436,16 @@
   </svg>
 
   <!-- Login/Register Page -->
-  <div id="page-auth" class="page active">
+  <div id="page-auth" class="page">
     <div class="auth-container">
       <!-- Auth Choice Screen -->
       <div id="auth-choice" class="auth-choice-screen">
         <h2 data-i18n="authWelcome">مرحباً بك</h2>
         <p data-i18n="authSubtitle">اختر طريقة الدخول</p>
         <div class="auth-options">
-          <button class="auth-option-btn" onclick="showAuthForm('login')"><svg class="icon"><use href="#i-log-in"></use></svg><span data-i18n="loginOption">دخول</span></button>
-          <button class="auth-option-btn" onclick="showAuthForm('register')"><svg class="icon"><use href="#i-user-plus"></use></svg><span data-i18n="registerOption">تسجيل جديد</span></button>
-          <button class="auth-option-btn auth-guest-btn" onclick="handleGuestLogin()"><svg class="icon"><use href="#i-arrow-in-circle"></use></svg><span data-i18n="guestLogin">دخول كزائر</span></button>
+          <button class="auth-option-btn" onclick="showAuthForm('login')"><svg viewBox="0 0 24 24" class="icon"><use href="#i-log-in"></use></svg><span data-i18n="loginOption">دخول</span></button>
+          <button class="auth-option-btn" onclick="showAuthForm('register')"><svg viewBox="0 0 24 24" class="icon"><use href="#i-user-plus"></use></svg><span data-i18n="registerOption">تسجيل جديد</span></button>
+          <button class="auth-option-btn auth-guest-btn" onclick="closeAuth()"><svg viewBox="0 0 24 24" class="icon"><use href="#i-arrow-in-circle"></use></svg><span data-i18n="continueBrowsing">متابعة التصفح بدون حساب</span></button>
         </div>
         <button class="auth-back-btn" onclick="showAuthForm('forgot')" data-i18n="forgotPassword">هل فقدت حسابك؟</button>
       </div>
@@ -3607,7 +3482,7 @@
         </div>
         <div class="form-group">
           <label data-i18n="phoneLabel">رقم الهاتف</label>
-          <input type="tel" id="register-phone" placeholder="+966..." />
+          <input type="tel" id="register-phone" placeholder="+971 50 123 4567" dir="ltr" />
         </div>
         <div class="form-group">
           <label data-i18n="passwordLabel">كلمة المرور</label>
@@ -3707,13 +3582,13 @@
         <button class="header-add-btn" onclick="openAddPage()">
           <span aria-hidden="true">+</span> <span data-i18n="sellBikeButton">بيع دراجتك</span>
         </button>
-        <button class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleMobileNav()" title="القائمة" aria-label="القائمة" data-i18n-title="mobileMenuTitle" data-i18n-aria-label="mobileMenuTitle"><svg class="icon"><use href="#i-menu"></use></svg></button>
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleMobileNav()" title="القائمة" aria-label="القائمة" data-i18n-title="mobileMenuTitle" data-i18n-aria-label="mobileMenuTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-menu"></use></svg></button>
       </div>
       <!-- Dim layer behind the mobile nav drawer; tap to dismiss. Lives
            inside .header so it shares the drawer's stacking context. -->
       <div class="nav-backdrop" id="navBackdrop" onclick="closeMobileNav()" hidden></div>
       <div class="header-collapsible" id="headerCollapsible">
-        <button class="drawer-close" onclick="closeMobileNav()" title="إغلاق" aria-label="إغلاق" data-i18n-title="modalCloseTitle" data-i18n-aria-label="modalCloseTitle"><svg class="icon"><use href="#i-x"></use></svg></button>
+        <button class="drawer-close" onclick="closeMobileNav()" title="إغلاق" aria-label="إغلاق" data-i18n-title="modalCloseTitle" data-i18n-aria-label="modalCloseTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-x"></use></svg></button>
         <div class="nav-buttons">
           <button class="nav-btn" onclick="showPage('page-home')" data-i18n="homeButton">الرئيسية</button>
           <button class="nav-btn" onclick="showPage('page-inventory')" data-i18n="inventoryButton">تصفح الدراجات</button>
@@ -3728,15 +3603,14 @@
             <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()" />
             <span data-i18n="darkModeLabel">الوضع الليلي</span>
           </label>
-          <div class="user-dropdown-wrapper">
+          <button class="user-dropdown-trigger is-hidden" id="login-btn" onclick="openAuth('choice')"><svg viewBox="0 0 24 24" class="icon"><use href="#i-user"></use></svg> <span data-i18n="loginNavButton">دخول / تسجيل</span></button>
+          <div class="user-dropdown-wrapper" id="userDropdownWrapper">
             <button class="user-dropdown-trigger" onclick="toggleUserDropdown()">
-              <svg class="icon"><use href="#i-user"></use></svg> <span id="currentUser"></span> <svg class="icon"><use href="#i-chevron-down"></use></svg>
+              <svg viewBox="0 0 24 24" class="icon"><use href="#i-user"></use></svg> <span id="currentUser"></span> <svg viewBox="0 0 24 24" class="icon"><use href="#i-chevron-down"></use></svg>
             </button>
             <div class="user-dropdown-menu" id="userDropdownMenu">
               <button onclick="closeDropdownAndGo('page-profile')" data-i18n="profileButton">ملفي الشخصي</button>
-              <button onclick="closeDropdownAndGo('page-messages')" data-i18n="messagesButton">الرسائل</button>
               <hr />
-              <button id="signup-btn" class="signup-accent" onclick="exitGuestAndRegister()" data-i18n="signUpButton">تسجيل حساب</button>
               <button id="logout-btn" class="logout-danger" onclick="handleLogout()" data-i18n="logoutButton">تسجيل الخروج</button>
             </div>
           </div>
@@ -3755,7 +3629,7 @@
           <p data-i18n="homeSubtitle">بيع واشترِ الدراجات والملحقات مباشرةً من المستخدمين — موثوق وسهل</p>
           <div class="hero-actions">
             <button class="hero-btn hero-btn-primary" onclick="showPage('page-inventory')" data-i18n="browseProductsButton">تصفح المنتجات</button>
-            <button class="hero-btn hero-btn-outline" onclick="showPage('page-add')" data-i18n="sellBikeButton">بيع دراجتك</button>
+            <button class="hero-btn hero-btn-outline" onclick="openAddPage()" data-i18n="sellBikeButton">بيع دراجتك</button>
           </div>
         </div>
       </div>
@@ -3785,17 +3659,17 @@
         <!-- Features Row -->
         <div class="features-grid">
           <div class="feature-card">
-            <div class="feature-icon"><svg class="icon"><use href="#i-search"></use></svg></div>
+            <div class="feature-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-search"></use></svg></div>
             <h3 class="feature-title" data-i18n="feature1Title">تصفح آمن</h3>
             <p class="feature-desc" data-i18n="feature1Desc">تصفح الدراجات والملحقات من بائعين موثوقين</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon"><svg class="icon"><use href="#i-message"></use></svg></div>
+            <div class="feature-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-message"></use></svg></div>
             <h3 class="feature-title" data-i18n="feature2Title">بيع مباشر</h3>
             <p class="feature-desc" data-i18n="feature2Desc">أضف منتجاتك وتواصل مباشرة مع المشترين</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon"><svg class="icon icon-fill"><use href="#i-star"></use></svg></div>
+            <div class="feature-icon"><svg viewBox="0 0 24 24" class="icon icon-fill"><use href="#i-star"></use></svg></div>
             <h3 class="feature-title" data-i18n="feature3Title">تقييمات</h3>
             <p class="feature-desc" data-i18n="feature3Desc">نظام تقييم يضمن ثقة المجتمع</p>
           </div>
@@ -3819,7 +3693,7 @@
       <div class="container">
         <!-- Quick size filter -->
         <div class="size-quick-filter">
-          <span class="size-quick-filter-chip has-icon"><svg class="icon"><use href="#i-ruler"></use></svg><span data-i18n="sizeFilterChip">حاسبة المقاس الذكية</span></span>
+          <span class="size-quick-filter-chip has-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-ruler"></use></svg><span data-i18n="sizeFilterChip">حاسبة المقاس الذكية</span></span>
           <h2 class="size-quick-filter-title" data-i18n="sizeFilterTitle">اعثر على الدراجة المناسبة لطولك فوراً</h2>
           <p class="size-quick-filter-desc" data-i18n="sizeFilterDesc">أدخل طولك بالسنتيمتر لنحدد لك المقاس الأنسب ونفلتر الإعلانات لك تلقائياً.</p>
           <div class="size-quick-filter-row">
@@ -3828,18 +3702,18 @@
             <button class="btn btn-auto btn-muted is-hidden" id="quickSizeResetBtn" onclick="resetQuickSizeFilter()" data-i18n="sizeFilterResetButton">إلغاء الفلتر</button>
           </div>
           <div class="size-quick-filter-badge is-hidden" id="quickSizeResultBadge">
-            <span class="has-icon"><svg class="icon"><use href="#i-bulb"></use></svg><span data-i18n="sizeFilterResultPrefix">المقاس المقترح لطولك:</span></span>
+            <span class="has-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-bulb"></use></svg><span data-i18n="sizeFilterResultPrefix">المقاس المقترح لطولك:</span></span>
             <strong id="quickSizeResultText"></strong>
           </div>
         </div>
 
         <!-- Type filter tabs -->
         <div class="type-tabs">
-          <button class="type-tab active" onclick="filterByType('', this)"><svg class="icon"><use href="#i-grid"></use></svg><span data-i18n="allTab">الكل</span></button>
-          <button class="type-tab" onclick="filterByType('bike', this)"><svg class="icon"><use href="#i-bike"></use></svg><span data-i18n="bicyclesTab">دراجات هوائية</span></button>
-          <button class="type-tab" onclick="filterByType('road', this)"><svg class="icon"><use href="#i-road"></use></svg><span data-i18n="roadTab">دراجات طريق</span></button>
-          <button class="type-tab" onclick="filterByType('mountain', this)"><svg class="icon"><use href="#i-mountain"></use></svg><span data-i18n="mountainTab">دراجات جبلية</span></button>
-          <button class="type-tab" onclick="filterByType('accessory', this)"><svg class="icon"><use href="#i-cog"></use></svg><span data-i18n="accessoriesTab">ملحقات</span></button>
+          <button class="type-tab active" onclick="filterByType('', this)"><svg viewBox="0 0 24 24" class="icon"><use href="#i-grid"></use></svg><span data-i18n="allTab">الكل</span></button>
+          <button class="type-tab" onclick="filterByType('bike', this)"><svg viewBox="0 0 24 24" class="icon"><use href="#i-bike"></use></svg><span data-i18n="bicyclesTab">دراجات هوائية</span></button>
+          <button class="type-tab" onclick="filterByType('road', this)"><svg viewBox="0 0 24 24" class="icon"><use href="#i-road"></use></svg><span data-i18n="roadTab">دراجات طريق</span></button>
+          <button class="type-tab" onclick="filterByType('mountain', this)"><svg viewBox="0 0 24 24" class="icon"><use href="#i-mountain"></use></svg><span data-i18n="mountainTab">دراجات جبلية</span></button>
+          <button class="type-tab" onclick="filterByType('accessory', this)"><svg viewBox="0 0 24 24" class="icon"><use href="#i-cog"></use></svg><span data-i18n="accessoriesTab">ملحقات</span></button>
         </div>
 
         <div class="filter-bar">
@@ -3878,8 +3752,8 @@
           <div class="filter-field">
             <label data-i18n="viewLabel">العرض</label>
             <div class="view-toggles">
-              <button class="view-btn active" onclick="setView('grid', this)" title="عرض شبكة" data-i18n-title="viewGridTitle"><svg class="icon"><use href="#i-grid"></use></svg></button>
-              <button class="view-btn" onclick="setView('list', this)" title="عرض قائمة" data-i18n-title="viewListTitle"><svg class="icon"><use href="#i-list"></use></svg></button>
+              <button class="view-btn active" onclick="setView('grid', this)" title="عرض شبكة" data-i18n-title="viewGridTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-grid"></use></svg></button>
+              <button class="view-btn" onclick="setView('list', this)" title="عرض قائمة" data-i18n-title="viewListTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-list"></use></svg></button>
             </div>
           </div>
         </div>
@@ -3908,7 +3782,7 @@
           <button class="ride-tab" id="rideTabMine" onclick="switchRideTab('mine')">
             <span data-i18n="ridesMineTab">طلعاتي</span> (<span id="rideMineCount">0</span>)
           </button>
-          <button class="ride-tab" id="rideTabClubs" onclick="switchRideTab('clubs')"><svg class="icon"><use href="#i-users"></use></svg><span data-i18n="clubsTab">أندية ومجموعات</span></button>
+          <button class="ride-tab" id="rideTabClubs" onclick="switchRideTab('clubs')"><svg viewBox="0 0 24 24" class="icon"><use href="#i-users"></use></svg><span data-i18n="clubsTab">أندية ومجموعات</span></button>
         </div>
 
         <!-- Browse -->
@@ -4130,6 +4004,10 @@
               <label data-i18n="productLocationLabel">المدينة</label>
               <select id="productLocation"></select>
             </div>
+            <div class="form-group">
+              <label data-i18n="productPhoneLabel">رقم واتساب للتواصل</label>
+              <input type="tel" id="productPhone" placeholder="050 123 4567" dir="ltr" />
+            </div>
             <div id="accessoryFieldContainer" class="form-group is-hidden">
               <label data-i18n="accessoryTypeLabel">نوع الملحق</label>
               <select id="accessoryType">
@@ -4241,36 +4119,6 @@
       </div>
     </div>
 
-    <!-- Messages Page -->
-    <div id="page-messages" class="page">
-      <!-- Hero -->
-      <div class="page-hero">
-        <div class="page-hero-bg hero-bg-messages"></div>
-        <div class="page-hero-content">
-          <h1 data-i18n="messagesTitle">الرسائل</h1>
-        </div>
-      </div>
-      <div class="container">
-        <div class="messages-container">
-          <div class="message-list" id="messagesList">
-            <!-- Conversations will be rendered here -->
-          </div>
-          <div class="message-thread">
-            <div class="message-header" id="messageThreadHeader" data-i18n="selectConversation">اختر محادثة للبدء</div>
-            <div class="message-content" id="messageContent">
-              <div class="no-messages">
-                <p data-i18n="noMessagesText">لا توجد رسائل</p>
-              </div>
-            </div>
-            <div class="message-input is-hidden" id="messageInputSection">
-              <input type="text" id="messageInput" placeholder="اكتب رسالتك..." data-i18n-placeholder="messageInputPlaceholder" />
-              <button onclick="sendMessage()" data-i18n="sendButton">إرسال</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Admin Page -->
     <div id="page-admin" class="page">
       <!-- Hero -->
@@ -4344,7 +4192,7 @@
 
         <!-- Size Calculator -->
         <div class="size-calculator">
-          <h2 class="size-calc-title has-icon"><svg class="icon"><use href="#i-calculator"></use></svg><span data-i18n="sizeCalcTitle">حاسبة المقاس</span></h2>
+          <h2 class="size-calc-title has-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-calculator"></use></svg><span data-i18n="sizeCalcTitle">حاسبة المقاس</span></h2>
           <p class="size-calc-desc" data-i18n="sizeCalcDesc">أدخل طولك واعرف مقاس الدراجة المناسب</p>
           <div class="size-calc-row">
             <div class="form-group size-calc-field">
@@ -4389,38 +4237,38 @@
         </div>
 
         <!-- Inspection Tips -->
-        <h2 class="section-heading"><svg class="icon"><use href="#i-check-circle"></use></svg><span data-i18n="sizeTipsHeading">نصائح لفحص الدراجة قبل الشراء</span></h2>
+        <h2 class="section-heading"><svg viewBox="0 0 24 24" class="icon"><use href="#i-check-circle"></use></svg><span data-i18n="sizeTipsHeading">نصائح لفحص الدراجة قبل الشراء</span></h2>
         <div class="tips-wrap">
           <div class="tip-card">
-            <div class="tip-icon"><svg class="icon"><use href="#i-wrench"></use></svg></div>
+            <div class="tip-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-wrench"></use></svg></div>
             <div>
               <h3 class="tip-title" data-i18n="tip1Title">الإطار والهيكل</h3>
               <p class="tip-copy" data-i18n="tip1Desc">ابحث عن أي شقوق أو لحامات. تحقق من استقامة الهيكل وعدم وجود انحناء خاصةً في منطقة الرقبة والحوامل الخلفية.</p>
             </div>
           </div>
           <div class="tip-card">
-            <div class="tip-icon"><svg class="icon"><use href="#i-cog"></use></svg></div>
+            <div class="tip-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-cog"></use></svg></div>
             <div>
               <h3 class="tip-title" data-i18n="tip2Title">ناقل الحركة والسلسلة</h3>
               <p class="tip-copy" data-i18n="tip2Desc">غيّر نواقل الحركة وتحقق من سلاسة التغيير. افحص السلسلة بكاشف التمدد — استبدلها إذا تجاوز التمدد 0.75%.</p>
             </div>
           </div>
           <div class="tip-card">
-            <div class="tip-icon"><svg class="icon"><use href="#i-wheel"></use></svg></div>
+            <div class="tip-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-wheel"></use></svg></div>
             <div>
               <h3 class="tip-title" data-i18n="tip3Title">العجلات والإطارات</h3>
               <p class="tip-copy" data-i18n="tip3Desc">دوّر العجلات للتحقق من الاتزان. افحص المحاور للتأكد من عدم وجود لعب. تحقق من بقية عمق نقش الإطار.</p>
             </div>
           </div>
           <div class="tip-card">
-            <div class="tip-icon"><svg class="icon"><use href="#i-octagon"></use></svg></div>
+            <div class="tip-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-octagon"></use></svg></div>
             <div>
               <h3 class="tip-title" data-i18n="tip4Title">الفرامل</h3>
               <p class="tip-copy" data-i18n="tip4Desc">اختبر الفرامل وتأكد من الاستجابة الفورية. افحص سماكة الألواح — استبدلها تحت 1.5 مم.</p>
             </div>
           </div>
           <div class="tip-card">
-            <div class="tip-icon"><svg class="icon"><use href="#i-ruler"></use></svg></div>
+            <div class="tip-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-ruler"></use></svg></div>
             <div>
               <h3 class="tip-title" data-i18n="tip5Title">التركيب والراحة</h3>
               <p class="tip-copy" data-i18n="tip5Desc">اجلس على الدراجة وتحقق من أن ركبتك لها انحناء طفيف عند الدواسة السفلية. اضبط ارتفاع المقعد والمقود حسب جسمك.</p>
@@ -4444,24 +4292,24 @@
         <!-- About section -->
         <div class="about-stats-grid">
           <div class="about-stat-card">
-            <div class="about-stat-icon"><svg class="icon"><use href="#i-bike"></use></svg></div>
+            <div class="about-stat-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-bike"></use></svg></div>
             <h3 class="about-stat-number" data-i18n="aboutFreeTitle">مجاني</h3>
             <p class="about-stat-label" data-i18n="aboutStatProducts">الإعلان والتصفح بدون رسوم</p>
           </div>
           <div class="about-stat-card">
-            <div class="about-stat-icon"><svg class="icon"><use href="#i-map-pin"></use></svg></div>
+            <div class="about-stat-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-map-pin"></use></svg></div>
             <h3 class="about-stat-number" data-i18n="aboutGulfTitle">6 دول خليجية</h3>
             <p class="about-stat-label" data-i18n="aboutStatUsers">الإمارات، السعودية، قطر، الكويت، البحرين، عُمان</p>
           </div>
           <div class="about-stat-card">
-            <div class="about-stat-icon"><svg class="icon"><use href="#i-check-circle"></use></svg></div>
+            <div class="about-stat-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-check-circle"></use></svg></div>
             <h3 class="about-stat-number" data-i18n="aboutNoFeeTitle">بدون عمولة</h3>
             <p class="about-stat-label" data-i18n="aboutStatRating">لا نأخذ نسبة من البيع</p>
           </div>
         </div>
 
         <!-- FAQ -->
-        <h2 class="section-heading"><svg class="icon"><use href="#i-help-circle"></use></svg><span data-i18n="faqHeading">الأسئلة الشائعة</span></h2>
+        <h2 class="section-heading"><svg viewBox="0 0 24 24" class="icon"><use href="#i-help-circle"></use></svg><span data-i18n="faqHeading">الأسئلة الشائعة</span></h2>
         <div class="faq-wrap">
           <div class="faq-item">
             <button class="faq-question" onclick="toggleFaq(this)">
@@ -4508,21 +4356,21 @@
         </div>
 
         <!-- Follow Us -->
-        <h2 class="section-heading"><svg class="icon"><use href="#i-share"></use></svg><span data-i18n="socialFollowHeading">تابعنا</span></h2>
+        <h2 class="section-heading"><svg viewBox="0 0 24 24" class="icon"><use href="#i-share"></use></svg><span data-i18n="socialFollowHeading">تابعنا</span></h2>
         <div class="social-follow-row">
           <a href="https://instagram.com/pedalexbikes" target="_blank" rel="noopener" class="social-follow-btn social-follow-btn-instagram">
-            <svg class="icon"><use href="#i-instagram"></use></svg> <span data-i18n="footerInstagramLink">إنستغرام</span>
+            <svg viewBox="0 0 24 24" class="icon"><use href="#i-instagram"></use></svg> <span data-i18n="footerInstagramLink">إنستغرام</span>
           </a>
           <a href="https://tiktok.com/@pedalexbikes" target="_blank" rel="noopener" class="social-follow-btn social-follow-btn-tiktok">
-            <svg class="icon icon-fill"><use href="#i-tiktok"></use></svg> <span data-i18n="footerTiktokLink">تيك توك</span>
+            <svg viewBox="0 0 24 24" class="icon icon-fill"><use href="#i-tiktok"></use></svg> <span data-i18n="footerTiktokLink">تيك توك</span>
           </a>
           <a href="https://www.snapchat.com/add/pedalexbikes" target="_blank" rel="noopener" class="social-follow-btn social-follow-btn-snapchat">
-            <svg class="icon icon-fill"><use href="#i-snapchat"></use></svg> <span data-i18n="footerSnapchatLink">سناب شات</span>
+            <svg viewBox="0 0 24 24" class="icon icon-fill"><use href="#i-snapchat"></use></svg> <span data-i18n="footerSnapchatLink">سناب شات</span>
           </a>
         </div>
 
         <!-- Contact -->
-        <h2 class="section-heading"><svg class="icon"><use href="#i-mail"></use></svg><span data-i18n="contactHeading">تواصل معنا</span></h2>
+        <h2 class="section-heading"><svg viewBox="0 0 24 24" class="icon"><use href="#i-mail"></use></svg><span data-i18n="contactHeading">تواصل معنا</span></h2>
         <div class="contact-card">
           <div class="form-group">
             <label data-i18n="contactNameLabel">اسمك</label>
@@ -4557,11 +4405,11 @@
         </nav>
         <nav class="site-footer-col site-footer-social">
           <div class="site-footer-heading" data-i18n="footerConnectHeading">تواصل معنا</div>
-          <a href="https://instagram.com/pedalexbikes" target="_blank" rel="noopener" class="site-footer-link has-icon site-footer-social-instagram"><svg class="icon"><use href="#i-instagram"></use></svg><span data-i18n="footerInstagramLink">إنستغرام</span></a>
-          <a href="https://tiktok.com/@pedalexbikes" target="_blank" rel="noopener" class="site-footer-link has-icon site-footer-social-tiktok"><svg class="icon icon-fill"><use href="#i-tiktok"></use></svg><span data-i18n="footerTiktokLink">تيك توك</span></a>
-          <a href="https://www.snapchat.com/add/pedalexbikes" target="_blank" rel="noopener" class="site-footer-link has-icon site-footer-social-snapchat"><svg class="icon icon-fill"><use href="#i-snapchat"></use></svg><span data-i18n="footerSnapchatLink">سناب شات</span></a>
+          <a href="https://instagram.com/pedalexbikes" target="_blank" rel="noopener" class="site-footer-link has-icon site-footer-social-instagram"><svg viewBox="0 0 24 24" class="icon"><use href="#i-instagram"></use></svg><span data-i18n="footerInstagramLink">إنستغرام</span></a>
+          <a href="https://tiktok.com/@pedalexbikes" target="_blank" rel="noopener" class="site-footer-link has-icon site-footer-social-tiktok"><svg viewBox="0 0 24 24" class="icon icon-fill"><use href="#i-tiktok"></use></svg><span data-i18n="footerTiktokLink">تيك توك</span></a>
+          <a href="https://www.snapchat.com/add/pedalexbikes" target="_blank" rel="noopener" class="site-footer-link has-icon site-footer-social-snapchat"><svg viewBox="0 0 24 24" class="icon icon-fill"><use href="#i-snapchat"></use></svg><span data-i18n="footerSnapchatLink">سناب شات</span></a>
           <!-- Business WhatsApp support line (digits only, with country code, for wa.me) -->
-          <a href="https://wa.me/17813508253" target="_blank" rel="noopener" class="site-footer-link has-icon site-footer-social-whatsapp"><svg class="icon"><use href="#i-message"></use></svg><span data-i18n="footerWhatsappSupportLink">دعم الواتساب</span></a>
+          <a href="https://wa.me/17813508253" target="_blank" rel="noopener" class="site-footer-link has-icon site-footer-social-whatsapp"><svg viewBox="0 0 24 24" class="icon"><use href="#i-message"></use></svg><span data-i18n="footerWhatsappSupportLink">دعم الواتساب</span></a>
         </nav>
       </div>
       <div class="site-footer-bar">
@@ -4572,7 +4420,7 @@
     <!-- Bike Detail Modal -->
     <div class="modal-overlay" id="bikeModal">
       <div class="modal-box">
-        <button class="modal-close" onclick="closeBikeModal()" title="إغلاق" aria-label="إغلاق" data-i18n-title="modalCloseTitle" data-i18n-aria-label="modalCloseTitle"><svg class="icon"><use href="#i-x"></use></svg></button>
+        <button class="modal-close" onclick="closeBikeModal()" title="إغلاق" aria-label="إغلاق" data-i18n-title="modalCloseTitle" data-i18n-aria-label="modalCloseTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-x"></use></svg></button>
         <div id="modalImageWrap"></div>
         <div class="modal-body">
           <div class="product-type modal-type" id="modalType"></div>
@@ -4589,10 +4437,9 @@
             </div>
           </div>
           <div class="modal-actions">
-            <button class="btn modal-contact-btn has-icon" id="modalContactBtn"><svg class="icon"><use href="#i-message"></use></svg><span data-i18n="modalContactSeller">تواصل مع البائع</span></button>
-            <a class="btn-whatsapp modal-whatsapp-btn is-hidden has-icon" id="modalWhatsappBtn" target="_blank" rel="noopener"><svg class="icon"><use href="#i-message"></use></svg><span>WhatsApp</span></a>
-            <button class="action-btn favorite-btn modal-fav-btn" id="modalFavBtn" title="إضافة للمفضلة" aria-label="إضافة للمفضلة" data-i18n-title="addToFavoritesTitle" data-i18n-aria-label="addToFavoritesTitle"><svg class="icon"><use href="#i-heart"></use></svg></button>
-            <button class="action-btn share-btn modal-share-btn" id="modalShareBtn" title="مشاركة" aria-label="مشاركة" data-i18n-title="shareProductTitle" data-i18n-aria-label="shareProductTitle"><svg class="icon"><use href="#i-upload"></use></svg></button>
+            <a class="btn-whatsapp modal-whatsapp-btn is-hidden has-icon" id="modalWhatsappBtn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" class="icon"><use href="#i-message"></use></svg><span data-i18n="modalContactSeller">تواصل مع البائع عبر واتساب</span></a>
+            <button class="action-btn favorite-btn modal-fav-btn" id="modalFavBtn" title="إضافة للمفضلة" aria-label="إضافة للمفضلة" data-i18n-title="addToFavoritesTitle" data-i18n-aria-label="addToFavoritesTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-heart"></use></svg></button>
+            <button class="action-btn share-btn modal-share-btn" id="modalShareBtn" title="مشاركة" aria-label="مشاركة" data-i18n-title="shareProductTitle" data-i18n-aria-label="shareProductTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-upload"></use></svg></button>
           </div>
         </div>
       </div>
@@ -4601,8 +4448,8 @@
     <!-- Reject Modal -->
     <div class="reject-modal-overlay" id="rejectModal">
       <div class="reject-modal-box">
-        <button class="reject-modal-close" onclick="closeRejectModal()" title="إغلاق" aria-label="إغلاق" data-i18n-title="modalCloseTitle" data-i18n-aria-label="modalCloseTitle"><svg class="icon"><use href="#i-x"></use></svg></button>
-        <h3 class="has-icon"><svg class="icon"><use href="#i-x-circle"></use></svg><span data-i18n="rejectTitle">رفض المنتج</span></h3>
+        <button class="reject-modal-close" onclick="closeRejectModal()" title="إغلاق" aria-label="إغلاق" data-i18n-title="modalCloseTitle" data-i18n-aria-label="modalCloseTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-x"></use></svg></button>
+        <h3 class="has-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-x-circle"></use></svg><span data-i18n="rejectTitle">رفض المنتج</span></h3>
         <p class="reject-modal-desc" data-i18n="rejectDesc">أرسل ملاحظات واضحة للبائع حتى يتمكن من تصحيح الإعلان.</p>
         <input type="hidden" id="rejectProductId" />
         <div class="form-group">
@@ -4619,7 +4466,7 @@
     <!-- Ride Detail Modal -->
     <div class="modal-overlay" id="rideModal">
       <div class="modal-box">
-        <button class="modal-close" onclick="closeRideModal()" title="إغلاق" aria-label="إغلاق" data-i18n-title="modalCloseTitle" data-i18n-aria-label="modalCloseTitle"><svg class="icon"><use href="#i-x"></use></svg></button>
+        <button class="modal-close" onclick="closeRideModal()" title="إغلاق" aria-label="إغلاق" data-i18n-title="modalCloseTitle" data-i18n-aria-label="modalCloseTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-x"></use></svg></button>
         <div class="modal-body">
           <span class="ride-badge" id="rideModalBikeType"></span>
           <h2 class="modal-title" id="rideModalTitle" style="margin-top:12px;"></h2>
@@ -4645,7 +4492,7 @@
 
           <!-- Joined: can leave -->
           <div class="is-hidden" id="rideModalJoinedSection" style="border-top:1px solid var(--border);padding-top:20px;">
-            <div class="ride-status-banner ride-status-banner-joined has-icon"><svg class="icon"><use href="#i-check-circle"></use></svg><span data-i18n="ridesJoinedBanner">أنت منضم لهذه الطلعة</span></div>
+            <div class="ride-status-banner ride-status-banner-joined has-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-check-circle"></use></svg><span data-i18n="ridesJoinedBanner">أنت منضم لهذه الطلعة</span></div>
             <button class="reject-cancel-btn" onclick="leaveCurrentRide()" data-i18n="ridesLeaveButton">مغادرة الطلعة</button>
           </div>
 
@@ -4672,19 +4519,19 @@
 
     <!-- AI Chat Widget -->
     <div class="chat-widget">
-      <button class="chat-toggle-btn" onclick="toggleChatWidget()" title="مساعد الدردشة" aria-label="مساعد الدردشة" data-i18n-title="chatWidgetTitle" data-i18n-aria-label="chatWidgetTitle"><svg class="icon"><use href="#i-message"></use></svg></button>
+      <button class="chat-toggle-btn" onclick="toggleChatWidget()" title="مساعد الدردشة" aria-label="مساعد الدردشة" data-i18n-title="chatWidgetTitle" data-i18n-aria-label="chatWidgetTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-message"></use></svg></button>
       <div class="chat-panel is-hidden" id="chatPanel">
         <div class="chat-panel-header">
           <span class="chat-panel-header-title">
             <span class="chat-status-dot"></span>
-            <span class="has-icon"><svg class="icon"><use href="#i-message"></use></svg><span data-i18n="chatWidgetTitle">مساعد المتجر</span></span>
+            <span class="has-icon"><svg viewBox="0 0 24 24" class="icon"><use href="#i-message"></use></svg><span data-i18n="chatWidgetTitle">مساعد المتجر</span></span>
           </span>
-          <button class="chat-panel-close" onclick="toggleChatWidget()" title="إغلاق الدردشة" aria-label="إغلاق الدردشة" data-i18n-title="chatCloseTitle" data-i18n-aria-label="chatCloseTitle"><svg class="icon"><use href="#i-x"></use></svg></button>
+          <button class="chat-panel-close" onclick="toggleChatWidget()" title="إغلاق الدردشة" aria-label="إغلاق الدردشة" data-i18n-title="chatCloseTitle" data-i18n-aria-label="chatCloseTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-x"></use></svg></button>
         </div>
         <div class="chat-panel-messages" id="chatMessages"></div>
         <div class="chat-quick-prompts">
-          <button class="chat-quick-prompt-btn has-icon" onclick="sendQuickPrompt('chatQuickPromptSize', 'I am 179 cm and my budget is 10,000 AED')"><svg class="icon"><use href="#i-ruler"></use></svg><span data-i18n="chatQuickPromptSize">طولي 179 سم وميزانيتي 10,000 درهم</span></button>
-          <button class="chat-quick-prompt-btn has-icon" onclick="sendQuickPrompt('chatQuickPromptHowSize', 'How do I know my right size?')"><svg class="icon"><use href="#i-help-circle"></use></svg><span data-i18n="chatQuickPromptHowSize">كيف أحسب مقاسي؟</span></button>
+          <button class="chat-quick-prompt-btn has-icon" onclick="sendQuickPrompt('chatQuickPromptSize', 'I am 179 cm and my budget is 10,000 AED')"><svg viewBox="0 0 24 24" class="icon"><use href="#i-ruler"></use></svg><span data-i18n="chatQuickPromptSize">طولي 179 سم وميزانيتي 10,000 درهم</span></button>
+          <button class="chat-quick-prompt-btn has-icon" onclick="sendQuickPrompt('chatQuickPromptHowSize', 'How do I know my right size?')"><svg viewBox="0 0 24 24" class="icon"><use href="#i-help-circle"></use></svg><span data-i18n="chatQuickPromptHowSize">كيف أحسب مقاسي؟</span></button>
         </div>
         <div class="chat-panel-input">
           <input type="text" id="chatInput" placeholder="اكتب سؤالك..." data-i18n-placeholder="chatInputPlaceholder" onkeydown="handleChatInputKeydown(event)" />
@@ -4702,7 +4549,7 @@
        without logging in first. -->
   <div class="modal-overlay" id="legalModal">
     <div class="modal-box" style="max-width: 640px;">
-      <button class="modal-close" onclick="closeLegalModal()" title="إغلاق" aria-label="إغلاق" data-i18n-title="modalCloseTitle" data-i18n-aria-label="modalCloseTitle"><svg class="icon"><use href="#i-x"></use></svg></button>
+      <button class="modal-close" onclick="closeLegalModal()" title="إغلاق" aria-label="إغلاق" data-i18n-title="modalCloseTitle" data-i18n-aria-label="modalCloseTitle"><svg viewBox="0 0 24 24" class="icon"><use href="#i-x"></use></svg></button>
       <div class="legal-modal-header" id="legalModalTitle"></div>
       <div class="legal-modal-body" id="legalModalContent"></div>
       <div class="legal-modal-footer">
@@ -4741,7 +4588,9 @@
         authSubtitle: 'اختر طريقة الدخول',
         loginOption: 'دخول',
         registerOption: 'تسجيل جديد',
-        guestLogin: 'دخول كزائر',
+        continueBrowsing: 'متابعة التصفح بدون حساب',
+        accountNeeded: 'سجّل حسابك أو ادخل أولاً، ثم أكمل ما بدأته.',
+        loginNavButton: 'دخول / تسجيل',
         forgotPassword: 'نسيت كلمة المرور؟',
         backButton: 'العودة',
         forgotPasswordTitle: 'استرجاع الحساب',
@@ -4782,7 +4631,6 @@
         addItemButton: 'إضافة عنصر',
         aboutButton: 'عن الموقع',
         profileButton: 'ملفي الشخصي',
-        messagesButton: 'الرسائل',
         adminButton: 'الإدارة',
         logoutButton: 'تسجيل الخروج',
         darkModeLabel: 'الوضع الليلي',
@@ -4905,13 +4753,13 @@
             '<h4>1. البيانات التي نجمعها</h4>' +
             '<p>عند إنشاء حساب، نجمع الاسم والبريد الإلكتروني ورقم الهاتف. عند إضافة إعلان، نجمع تفاصيل المنتج ووصفه وصوره وموقعه (البلد والمدينة).</p>' +
             '<h4>2. كيف نستخدم بياناتك</h4>' +
-            '<p>يُستخدم رقم هاتفك لتفعيل زر التواصل المباشر عبر واتساب بينك وبين المشترين المهتمين. تُستخدم بيانات حسابك لتسجيل الدخول وعرض إعلاناتك ورسائلك.</p>' +
+            '<p>يُستخدم رقم هاتفك لتفعيل زر التواصل المباشر عبر واتساب بينك وبين المشترين المهتمين. تُستخدم بيانات حسابك لتسجيل الدخول وعرض إعلاناتك.</p>' +
             '<h4>3. مشاركة البيانات</h4>' +
             '<p>لا نبيع بياناتك ولا نشاركها مع أي جهة خارجية لأغراض تسويقية. بياناتك تبقى ضمن نطاق الموقع فقط.</p>' +
             '<h4>4. المساعد الذكي</h4>' +
             '<p>عند استخدامك ميزة الدردشة الذكية، تُرسل رسائلك إلى مزوّد خدمة الذكاء الاصطناعي (Anthropic) لغرض توليد الرد فقط. وعند إضافة إعلان أو تعديله، تُرسل إليه تفاصيل المنتج وصورته لفحص الإعلان قبل نشره.</p>' +
             '<h4>5. التخزين المحلي بالمتصفح/التطبيق</h4>' +
-            '<p>نستخدم التخزين المحلي (localStorage) على جهازك لحفظ رسائلك مع البائعين/المشترين وتفضيلات العرض (اللغة، الوضع الليلي) — هذي البيانات تبقى على جهازك فقط وما تُرسل لأي سيرفر.</p>' +
+            '<p>نستخدم التخزين المحلي (localStorage) على جهازك لإبقائك مسجّلاً الدخول وحفظ تفضيلات العرض (اللغة، الوضع الليلي) — هذي البيانات تبقى على جهازك فقط وما تُرسل لأي سيرفر.</p>' +
             '<h4>6. الاحتفاظ بالبيانات وحذف الحساب</h4>' +
             '<p>نحتفظ ببيانات حسابك طالما الحساب فعّال. تقدر تحذف حسابك نهائيًا في أي وقت من صفحة "ملفي الشخصي" ← "منطقة الخطر" — هذا يحذف حسابك وكل إعلاناتك ورحلاتك ونواديك بشكل دائم ولا يمكن التراجع عنه.</p>' +
             '<h4>7. خصوصية الأطفال</h4>' +
@@ -4936,7 +4784,7 @@
         viewGridTitle: 'عرض شبكة',
         viewListTitle: 'عرض قائمة',
         modalSellerLabel: 'البائع',
-        modalContactSeller: 'تواصل مع البائع',
+        modalContactSeller: 'تواصل مع البائع عبر واتساب',
         modalSpecSize: 'الحجم',
         modalSpecColor: 'اللون',
         modalSpecModel: 'الموديل',
@@ -4975,6 +4823,9 @@
         cityAllOption: 'كل المدن',
         submitPublishedSuccess: '✅ تم نشر إعلانك!',
         productLocationLabel: 'المدينة',
+        productPhoneLabel: 'رقم واتساب للتواصل',
+        invalidPhoneAlert: 'رقم الواتساب غير صحيح. اكتبه مع رمز الدولة، مثل: ‎+971 50 123 4567',
+        invalidClubLinkAlert: 'رابط الواتساب غير صحيح. انسخ رابط المجموعة كاملاً، مثل: https://chat.whatsapp.com/...',
         accessoryTypeLabel: 'نوع الملحق',
         accessoryHelmet: 'خوذة',
         accessoryTires: 'إطارات',
@@ -5005,13 +4856,6 @@
         myProductsTab: 'منتجاتي',
 
         // Messages
-        messagesTitle: 'الرسائل',
-        selectConversation: 'اختر محادثة للبدء',
-        noMessagesText: 'لا توجد رسائل',
-        noConversationsYet: 'لا توجد محادثات بعد',
-        youPrefix: 'أنت: ',
-        messageInputPlaceholder: 'اكتب رسالتك...',
-        sendButton: 'إرسال',
 
         // Rides
         ridesNavButton: 'طلعات الدراجات',
@@ -5160,7 +5004,6 @@
         enterPhoneAlert: 'الرجاء إدخال رقم الهاتف',
         phoneNotRegisteredAlert: 'لا يوجد حساب مسجل بهذا الرقم',
         foundEmailAlertPrefix: 'البريد الإلكتروني المرتبط بحسابك هو',
-        guestName: 'زائر',
         requiredFieldsAlert: 'الرجاء ملء الحقول المطلوبة',
         submitReviewSuccess: '✅ تم إرسال منتجك للمراجعة!\nسيراجع فريق الإدارة إعلانك وسيُنشر بعد الموافقة.',
         noProductsAvailable: 'لا توجد منتجات متاحة',
@@ -5171,15 +5014,11 @@
         frameFieldLabel: 'الهيكل',
         conditionFieldLabel: 'الحالة',
         notSpecified: 'غير محدد',
-        contactLabel: 'تواصل',
-        contactShortLabel: 'تواصل',
+        contactLabel: 'واتساب',
         addToFavoritesTitle: 'إضافة للمفضلة',
         shareProductTitle: 'مشاركة',
         shareLinkCopiedAlert: 'تم نسخ الرابط! الصقه بأي مكان تبي تشارك فيه.',
         shareLinkManualPrompt: 'انسخ هذا الرابط:',
-        cannotMessageAlert: 'لا يمكنك المراسلة',
-        sellerInfoTitle: 'معلومات البائع',
-        phoneText: 'الهاتف',
         noProductsYet: 'لم تضف أي منتجات بعد',
         addProductNow: '+ أضف منتج الآن',
         moderationPending: 'قيد المراجعة',
@@ -5243,7 +5082,9 @@
         authSubtitle: 'Choose how you want to sign in',
         loginOption: 'Login',
         registerOption: 'Create Account',
-        guestLogin: 'Guest Login',
+        continueBrowsing: 'Keep browsing without an account',
+        accountNeeded: 'Sign up or log in first, then carry on where you were.',
+        loginNavButton: 'Log in / Sign up',
         forgotPassword: 'Lost Your Account?',
         backButton: 'Back',
         forgotPasswordTitle: 'Recover Account',
@@ -5284,7 +5125,6 @@
         addItemButton: 'Add Item',
         aboutButton: 'About',
         profileButton: 'My Profile',
-        messagesButton: 'Messages',
         adminButton: 'Admin',
         logoutButton: 'Logout',
         darkModeLabel: 'Dark Mode',
@@ -5407,13 +5247,13 @@
             '<h4>1. What we collect</h4>' +
             '<p>When you create an account, we collect your name, email, and phone number. When you post a listing, we collect the item\'s details, description, photos, and location (country and city).</p>' +
             '<h4>2. How we use your data</h4>' +
-            '<p>Your phone number powers the direct WhatsApp contact button between you and interested buyers. Your account data is used to sign you in and show your own listings and messages.</p>' +
+            '<p>Your phone number powers the direct WhatsApp contact button between you and interested buyers. Your account data is used to sign you in and show your own listings.</p>' +
             '<h4>3. Data sharing</h4>' +
             '<p>We do not sell your data or share it with any third party for marketing purposes. Your data stays within the site.</p>' +
             '<h4>4. The AI assistant</h4>' +
             '<p>When you use the chat assistant, your messages are sent to our AI provider (Anthropic) solely to generate a reply. When you post or edit a listing, its details and photo are sent there to check it before it goes live.</p>' +
             '<h4>5. Local storage</h4>' +
-            '<p>We use your browser/app\'s local storage to keep your messages with buyers/sellers and your display preferences (language, dark mode) on your own device — this data stays on your device and is never sent to any server.</p>' +
+            '<p>We use your browser/app\'s local storage to keep you signed in and remember your display preferences (language, dark mode) on your own device — this data stays on your device and is never sent to any server.</p>' +
             '<h4>6. Data retention & account deletion</h4>' +
             '<p>We keep your account data for as long as your account is active. You can permanently delete your account at any time from "My Profile" → "Danger Zone" — this permanently deletes your account and every listing, ride, and club you own, and cannot be undone.</p>' +
             '<h4>7. Children\'s privacy</h4>' +
@@ -5438,7 +5278,7 @@
         viewGridTitle: 'Grid view',
         viewListTitle: 'List view',
         modalSellerLabel: 'Seller',
-        modalContactSeller: 'Contact Seller',
+        modalContactSeller: 'Contact seller on WhatsApp',
         modalSpecSize: 'Size',
         modalSpecColor: 'Color',
         modalSpecModel: 'Model',
@@ -5477,6 +5317,9 @@
         cityAllOption: 'All cities',
         submitPublishedSuccess: '✅ Your listing is live!',
         productLocationLabel: 'City',
+        productPhoneLabel: 'WhatsApp number',
+        invalidPhoneAlert: 'That WhatsApp number is not valid. Include the country code, like +971 50 123 4567',
+        invalidClubLinkAlert: 'That WhatsApp link is not valid. Paste the full group link, like https://chat.whatsapp.com/...',
         accessoryTypeLabel: 'Accessory Type',
         accessoryHelmet: 'Helmet',
         accessoryTires: 'Tires',
@@ -5507,13 +5350,6 @@
         myProductsTab: 'My Products',
 
         // Messages
-        messagesTitle: 'Messages',
-        selectConversation: 'Select a conversation to start',
-        noMessagesText: 'No messages',
-        noConversationsYet: 'No conversations yet',
-        youPrefix: 'You: ',
-        messageInputPlaceholder: 'Type your message...',
-        sendButton: 'Send',
 
         // Rides
         ridesNavButton: 'Group Rides',
@@ -5662,7 +5498,6 @@
         enterPhoneAlert: 'Please enter your phone number',
         phoneNotRegisteredAlert: 'No account found with this phone number',
         foundEmailAlertPrefix: 'The email linked to your account is',
-        guestName: 'Guest',
         requiredFieldsAlert: 'Please fill required fields',
         submitReviewSuccess: '✅ Your listing was submitted for review!\nAn admin will review it and publish it after approval.',
         noProductsAvailable: 'No products available',
@@ -5673,15 +5508,11 @@
         frameFieldLabel: 'Frame',
         conditionFieldLabel: 'Condition',
         notSpecified: 'N/A',
-        contactLabel: 'Contact',
-        contactShortLabel: 'Contact',
+        contactLabel: 'WhatsApp',
         addToFavoritesTitle: 'Add to favorites',
         shareProductTitle: 'Share',
         shareLinkCopiedAlert: 'Link copied! Paste it anywhere you want to share.',
         shareLinkManualPrompt: 'Copy this link:',
-        cannotMessageAlert: 'Cannot message',
-        sellerInfoTitle: 'Seller Info',
-        phoneText: 'Phone',
         noProductsYet: 'No products yet',
         addProductNow: '+ Add Product Now',
         moderationPending: 'Pending review',
@@ -5753,9 +5584,9 @@
 
     // Returns an <svg> that points at one symbol in the #i-* sprite (top of
     // <body>). Use in JS-built HTML strings the same way static markup uses
-    // <svg class="icon"><use href="#i-NAME"></use></svg>.
+    // <svg viewBox="0 0 24 24" class="icon"><use href="#i-NAME"></use></svg>.
     function icon(name, extraClass = '') {
-      return `<svg class="icon ${extraClass}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+      return `<svg viewBox="0 0 24 24" class="icon ${extraClass}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
     }
 
     // Escapes user-generated text before it's inserted into innerHTML, to prevent stored XSS.
@@ -5787,11 +5618,6 @@
     // cache, refreshed from the API on load and after every mutation.
     let products = [];
     let productsLoadError = false;
-    let messages = {};
-    // Conversation metadata keyed by conversationId (`${buyerId}-${sellerId}`), separate from
-    // the message bubbles themselves so the sidebar list can be rebuilt after a reload.
-    let conversations = {};
-    let currentConversationId = null;
     // The proof-of-ownership token from an emailed password-reset link —
     // read from the URL in initApp(), consumed by handleTokenPasswordReset().
     let pendingResetToken = null;
@@ -5846,6 +5672,14 @@
         return;
       }
 
+      // Guest sessions no longer exist: browsing needs no session at all.
+      if (currentUser && currentUser.isGuest) {
+        authToken = null;
+        currentUser = null;
+        localStorage.removeItem('bikeStoreToken');
+        localStorage.removeItem('bikeStoreCurrentUser');
+      }
+
       // A token from a previous visit — confirm it's still valid (and pick
       // up any server-side changes, like isAdmin being revoked) rather than
       // trusting the cached copy blindly. On a network error, fall back to
@@ -5869,18 +5703,44 @@
       await loadProducts();
       applyLanguage(currentLanguage);
       checkAdmin();
-      if (!currentUser) {
-        document.getElementById('app').style.display = 'none';
-        document.getElementById('page-auth').classList.add('active');
-      } else {
-        document.getElementById('page-auth').classList.remove('active');
-        document.getElementById('app').style.display = 'block';
-        updateUserDisplay();
-        renderInventory();
-        renderUserProfile();
-        showPage('page-home');
-        openSharedProductFromHash();
-      }
+      // Anyone can browse. An account is asked for only by the actions that
+      // need one (see requireAccount), which then resume on this page.
+      document.getElementById('page-auth').classList.remove('active');
+      document.getElementById('app').style.display = 'block';
+      updateUserDisplay();
+      renderInventory();
+      if (currentUser) renderUserProfile();
+      showPage((currentUser && pageAfterAuth) || 'page-home');
+      pageAfterAuth = null;
+      openSharedProductFromHash();
+    }
+
+    // ===== ACCOUNT GATE =====
+    let pageAfterAuth = null;
+
+    function openAuth(formType, returnPage = null) {
+      pageAfterAuth = returnPage;
+      closeMobileNav();
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('page-auth').classList.add('active');
+      showAuthForm(formType);
+      window.scrollTo(0, 0);
+    }
+
+    function closeAuth() {
+      pageAfterAuth = null;
+      showAuthForm('choice');
+      document.getElementById('page-auth').classList.remove('active');
+      document.getElementById('app').style.display = 'block';
+    }
+
+    // True when someone is signed in. Otherwise opens the sign-in screen and
+    // returns false; after signing in they land on returnPage.
+    function requireAccount(returnPage) {
+      if (currentUser) return true;
+      alert(t('accountNeeded', 'Sign up or log in first, then carry on where you were.'));
+      openAuth('choice', returnPage);
+      return false;
     }
 
     // Products are shared server-side (server.js /api/products) rather than
@@ -5891,7 +5751,7 @@
     // of a misleading "no products" empty state.
     async function loadProducts() {
       try {
-        const res = await fetch(`${API_BASE}/api/products`);
+        const res = await fetch(`${API_BASE}/api/products`, { headers: authHeaders() });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         products = await res.json();
         productsLoadError = false;
@@ -5911,12 +5771,12 @@
     }
 
     // Loaded lazily (on first visit to the Rides page) rather than eagerly at
-    // startup like products — same reasoning as messages/admin data being
+    // startup like products — same reasoning as admin data being
     // fetched on-demand, so app startup doesn't wait on data that may not be
     // viewed this session.
     async function loadRides() {
       try {
-        const res = await fetch(`${API_BASE}/api/rides`);
+        const res = await fetch(`${API_BASE}/api/rides`, { headers: authHeaders() });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         rides = await res.json();
         ridesLoadError = false;
@@ -5952,8 +5812,6 @@
 
     function loadData() {
       try {
-        const messagesData = localStorage.getItem('bikeStoreMessages');
-        const conversationsData = localStorage.getItem('bikeStoreConversations');
         const currentUserData = localStorage.getItem('bikeStoreCurrentUser');
         const languageData = localStorage.getItem('bikeStoreLanguage');
         const darkModeData = localStorage.getItem('bikeStoreDarkMode');
@@ -5963,8 +5821,6 @@
         // and this cached `currentUser` is just an optimistic first paint
         // until that check comes back.
         authToken = localStorage.getItem('bikeStoreToken') || null;
-        messages = messagesData ? JSON.parse(messagesData) : {};
-        conversations = conversationsData ? JSON.parse(conversationsData) : {};
         currentUser = currentUserData ? JSON.parse(currentUserData) : null;
         currentLanguage = languageData || 'ar';
         currentLang = currentLanguage;
@@ -5984,8 +5840,6 @@
     // copy of the session for fast reloads.
     function saveData() {
       try {
-        localStorage.setItem('bikeStoreMessages', JSON.stringify(messages));
-        localStorage.setItem('bikeStoreConversations', JSON.stringify(conversations));
         if (authToken) localStorage.setItem('bikeStoreToken', authToken);
         else localStorage.removeItem('bikeStoreToken');
         localStorage.setItem('bikeStoreCurrentUser', JSON.stringify(currentUser));
@@ -5999,7 +5853,7 @@
     }
 
     // ===== AUTHENTICATION =====
-    // All three flows below (login/register/guest) share the same shape:
+    // Both flows below (login/register) share the same shape:
     // call the server, and on success store the session token + user it
     // hands back before re-running initApp() to paint the logged-in state.
     function applySession(data) {
@@ -6093,60 +5947,6 @@
       if (formType === 'forgot-username') document.getElementById('forgot-username-phone').value = '';
     }
 
-    // Guest exits and goes to registration
-    function exitGuestAndRegister() {
-      authToken = null;
-      currentUser = null;
-      localStorage.removeItem('bikeStoreToken');
-      localStorage.removeItem('bikeStoreCurrentUser');
-
-      document.getElementById('app').style.display = 'none';
-      document.getElementById('page-auth').classList.add('active');
-      document.getElementById('auth-choice').style.display = 'none';
-      document.getElementById('login-form').style.display = 'none';
-      document.getElementById('register-form').style.display = 'block';
-      document.getElementById('forgot-form').style.display = 'none';
-      document.getElementById('forgot-username-form').style.display = 'none';
-      resetForgotPasswordForm();
-
-      // Clear form fields
-      document.getElementById('register-name').value = '';
-      document.getElementById('register-email').value = '';
-      document.getElementById('register-phone').value = '';
-      document.getElementById('register-password').value = '';
-    }
-
-    // Guest Login — still creates a real server session (server.js
-    // /api/auth/guest) rather than a fully local, unverified identity, so a
-    // guest's own listings/ride requests are properly authenticated too.
-    // It's just never written to users.json — disposable, not a real account.
-    async function handleGuestLogin() {
-      try {
-        const res = await fetch(`${API_BASE}/api/auth/guest`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: t('guestName', 'Guest') }),
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        applySession(await res.json());
-        initApp();
-      } catch (e) {
-        console.error('Guest login failed:', e);
-        alert(currentLanguage === 'ar' ? 'تعذّر الدخول كزائر. تأكد من تشغيل الخادم.' : 'Could not continue as guest. Check the server is running.');
-      }
-    }
-
-    // Forgot Password Recovery — a two-step, in-app reset since this app has no backend/email
-    // service to actually deliver a reset link (server.js /api/auth/forgot-password and
-    // /api/auth/reset-password — knowing the email is still the only "verification" there is,
-    // same trust level as before, just hashed server-side now instead of overwritten in
-    // localStorage). Step 1 verifies the email; step 2 sets a new password directly.
-    // Sends the reset email if that address is registered — server responds
-    // with the same generic "sent" message either way (see server.js
-    // handleForgotPassword), so this never reveals which emails have
-    // accounts here. The actual password change only happens through the
-    // link that email contains (#reset-form / handleTokenPasswordReset,
-    // below), never inline on this screen.
     async function handleForgotPassword() {
       const email = document.getElementById('forgot-email').value.trim();
       if (!email) {
@@ -6309,13 +6109,12 @@
       renderLocationOptions();
 
       // Re-render dynamic content so runtime-generated strings follow the active language.
+      renderInventory();
       if (currentUser) {
-        renderInventory();
         renderUserProfile();
-        renderMessages();
         if (currentUser.isAdmin) loadAdminData();
-        if (currentModalProductId) openBikeModal(currentModalProductId);
       }
+      if (currentModalProductId) openBikeModal(currentModalProductId);
     }
 
     function updateLangToggleButtonText() {
@@ -6348,10 +6147,11 @@
       window.scrollTo(0, 0);
       closeUserDropdown();
       closeMobileNav();
-      // Populate the conversation sidebar whenever the Messages page is opened directly
-      // from the nav (not just when arriving via startConversation).
-      if (pageId === 'page-messages' && currentUser) renderMessages();
-      if (pageId === 'page-rides' && currentUser) {
+      if (pageId === 'page-add' && currentUser) {
+        const phoneInput = document.getElementById('productPhone');
+        if (!phoneInput.value) phoneInput.value = currentUser.phone || '';
+      }
+      if (pageId === 'page-rides') {
         populateRideTracksDatalist();
         loadRides().then(renderRidesPage);
         loadClubs().then(renderClubs);
@@ -6365,6 +6165,7 @@
     }
 
     function openAddPage() {
+      if (!requireAccount('page-add')) return;
       showPage('page-add');
       setActiveNavButtonByPage('page-add');
     }
@@ -6473,7 +6274,6 @@
       document.getElementById('modalNotes').innerHTML = localizedNotes
         ? `<strong>${t('modalNotesTitle', 'Notes')}:</strong> ${escapeHtml(localizedNotes)}`
         : `<span class="modal-notes-empty">${t('modalNoExtraNotes', 'No additional notes')}</span>`;
-      document.getElementById('modalContactBtn').onclick = () => { closeBikeModal(); startConversation(productId); };
       document.getElementById('modalFavBtn').onclick = () => toggleFavorite(productId);
       document.getElementById('modalShareBtn').onclick = () => shareProduct(productId);
       const whatsappBtn = document.getElementById('modalWhatsappBtn');
@@ -6722,7 +6522,7 @@
     // Returns null when the seller has no usable phone number, so callers can
     // skip rendering the button entirely rather than link to a dead chat.
     function buildWhatsAppLink(product) {
-      const digits = String(product?.sellerPhone || '').replace(/\D/g, '');
+      const digits = normalizePhone(product?.sellerPhone, productCountryCode(product)).slice(1);
       if (!digits) return null;
       const name = localizeProductText(product, 'name', 'nameEn') || product.name;
       const message = currentLanguage === 'ar'
@@ -6788,16 +6588,8 @@
     function updateUserDisplay() {
       document.getElementById('currentUser').textContent = currentUser ? currentUser.name : '';
 
-      const signupBtn = document.getElementById('signup-btn');
-      const logoutBtn = document.getElementById('logout-btn');
-
-      if (currentUser && currentUser.isGuest) {
-        signupBtn.style.display = 'block';
-        logoutBtn.style.display = 'none';
-      } else {
-        signupBtn.style.display = 'none';
-        logoutBtn.style.display = 'inline-block';
-      }
+      document.getElementById('login-btn').classList.toggle('is-hidden', !!currentUser);
+      document.getElementById('userDropdownWrapper').classList.toggle('is-hidden', !currentUser);
     }
 
     function checkAdmin() {
@@ -6817,26 +6609,45 @@
     // aedRate is approximate and only used to compare prices (sorting): every
     // price is shown in the seller's own currency, never converted.
     const GULF_COUNTRIES = {
-      AE: { ar: 'الإمارات', en: 'UAE', currency: 'AED', symbolAr: 'د.إ', aedRate: 1, cities: [
+      AE: { ar: 'الإمارات', en: 'UAE', currency: 'AED', symbolAr: 'د.إ', aedRate: 1, phonePrefix: '971', phoneLength: 9, cities: [
         ['دبي', 'Dubai'], ['أبوظبي', 'Abu Dhabi'], ['الشارقة', 'Sharjah'], ['عجمان', 'Ajman'],
         ['رأس الخيمة', 'Ras Al Khaimah'], ['الفجيرة', 'Fujairah'], ['أم القيوين', 'Umm Al Quwain']] },
-      SA: { ar: 'السعودية', en: 'Saudi Arabia', currency: 'SAR', symbolAr: 'ر.س', aedRate: 0.98, cities: [
+      SA: { ar: 'السعودية', en: 'Saudi Arabia', currency: 'SAR', symbolAr: 'ر.س', aedRate: 0.98, phonePrefix: '966', phoneLength: 9, cities: [
         ['الرياض', 'Riyadh'], ['جدة', 'Jeddah'], ['مكة المكرمة', 'Makkah'], ['المدينة المنورة', 'Madinah'],
         ['الدمام', 'Dammam'], ['الخبر', 'Khobar'], ['الظهران', 'Dhahran'], ['الطائف', 'Taif'], ['بريدة', 'Buraidah'],
         ['تبوك', 'Tabuk'], ['أبها', 'Abha'], ['حائل', 'Hail'], ['جازان', 'Jazan'], ['نجران', 'Najran'], ['أخرى', 'Other']] },
-      QA: { ar: 'قطر', en: 'Qatar', currency: 'QAR', symbolAr: 'ر.ق', aedRate: 1.01, cities: [
+      QA: { ar: 'قطر', en: 'Qatar', currency: 'QAR', symbolAr: 'ر.ق', aedRate: 1.01, phonePrefix: '974', phoneLength: 8, cities: [
         ['الدوحة', 'Doha'], ['الريان', 'Al Rayyan'], ['الوكرة', 'Al Wakrah'], ['لوسيل', 'Lusail'], ['الخور', 'Al Khor'],
         ['أم صلال', 'Umm Salal'], ['الشمال', 'Al Shamal'], ['أخرى', 'Other']] },
-      KW: { ar: 'الكويت', en: 'Kuwait', currency: 'KWD', symbolAr: 'د.ك', aedRate: 12, cities: [
+      KW: { ar: 'الكويت', en: 'Kuwait', currency: 'KWD', symbolAr: 'د.ك', aedRate: 12, phonePrefix: '965', phoneLength: 8, cities: [
         ['العاصمة', 'Capital'], ['حولي', 'Hawalli'], ['الفروانية', 'Farwaniya'], ['الأحمدي', 'Ahmadi'],
         ['الجهراء', 'Jahra'], ['مبارك الكبير', 'Mubarak Al-Kabeer']] },
-      BH: { ar: 'البحرين', en: 'Bahrain', currency: 'BHD', symbolAr: 'د.ب', aedRate: 9.77, cities: [
+      BH: { ar: 'البحرين', en: 'Bahrain', currency: 'BHD', symbolAr: 'د.ب', aedRate: 9.77, phonePrefix: '973', phoneLength: 8, cities: [
         ['المنامة', 'Manama'], ['المحرق', 'Muharraq'], ['الرفاع', 'Riffa'], ['مدينة حمد', 'Hamad Town'],
         ['مدينة عيسى', 'Isa Town'], ['سترة', 'Sitra'], ['أخرى', 'Other']] },
-      OM: { ar: 'عُمان', en: 'Oman', currency: 'OMR', symbolAr: 'ر.ع', aedRate: 9.55, cities: [
+      OM: { ar: 'عُمان', en: 'Oman', currency: 'OMR', symbolAr: 'ر.ع', aedRate: 9.55, phonePrefix: '968', phoneLength: 8, cities: [
         ['مسقط', 'Muscat'], ['السيب', 'Seeb'], ['صحار', 'Sohar'], ['صلالة', 'Salalah'], ['نزوى', 'Nizwa'],
         ['صور', 'Sur'], ['البريمي', 'Al Buraimi'], ['أخرى', 'Other']] },
     };
+
+    // Turns a number as people type it into "+<country code><number>", the form a
+    // wa.me link needs, or '' if it can't be real. Same as in server.js.
+    function normalizePhone(phone, countryCode) {
+      const latin = String(phone || '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+      const digits = latin.replace(/\D/g, '');
+      const international = latin.startsWith('+') || digits.startsWith('00');
+      const full = digits.replace(/^00/, '');
+      for (const { phonePrefix, phoneLength } of Object.values(GULF_COUNTRIES)) {
+        if (!full.startsWith(phonePrefix)) continue;
+        const local = full.slice(phonePrefix.length).replace(/^0+/, '');
+        if (local.length === phoneLength) return `+${phonePrefix}${local}`;
+        if (international) return '';
+      }
+      if (international) return /^[1-9]\d{7,14}$/.test(full) ? `+${full}` : '';
+      const { phonePrefix, phoneLength } = GULF_COUNTRIES[countryCode];
+      const local = digits.replace(/^0+/, '');
+      return local.length === phoneLength ? `+${phonePrefix}${local}` : '';
+    }
 
     // Listings from before the Gulf expansion carry no country: all are UAE.
     function productCountryCode(product) {
@@ -6903,6 +6714,7 @@
 
     // ===== PRODUCTS =====
     async function addProduct() {
+      if (!requireAccount('page-add')) return;
       const name = document.getElementById('productName').value;
       const type = document.getElementById('productType').value;
       const size = document.getElementById('productSize').value;
@@ -6920,13 +6732,19 @@
         return;
       }
 
+      const country = document.getElementById('productCountry').value;
+      const sellerPhone = normalizePhone(document.getElementById('productPhone').value, country);
+      if (!sellerPhone) {
+        alert(t('invalidPhoneAlert', 'That WhatsApp number is not valid. Include the country code, like +971 50 123 4567'));
+        return;
+      }
+
       const nameEn = autoTranslateTextByGlossary(name, 'en');
       const notesEn = autoTranslateTextByGlossary(notes, 'en');
       const sizeEn = autoTranslateTextByGlossary(size, 'en');
       const colorEn = autoTranslateTextByGlossary(color, 'en');
       const modelEn = autoTranslateTextByGlossary(model, 'en');
       const sellerNameEn = autoTranslateTextByGlossary(currentUser.name, 'en');
-      const country = document.getElementById('productCountry').value;
       const locationEn = (GULF_COUNTRIES[country].cities.find(([ar]) => ar === location) || [])[1] || location;
 
       // id/createdAt are assigned server-side (POST /api/products) so two
@@ -6953,7 +6771,7 @@
         sellerId: currentUser.id,
         sellerName: currentUser.name,
         sellerNameEn,
-        sellerPhone: currentUser.phone,
+        sellerPhone,
         sellerEmail: currentUser.email,
         favorites: 0,
         status: 'pending',        // moderation state: requires admin approval before publishing
@@ -7201,8 +7019,7 @@
                 <span class="product-price">${escapeHtml(formatPrice(product))}</span>
               </div>
               <div class="product-contact-actions">
-                ${whatsappLink ? `<a class="btn-whatsapp btn-whatsapp-icon" href="${escapeHtml(whatsappLink)}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp" onclick="event.stopPropagation()">${icon('message')}</a>` : ''}
-                <button class="contact-btn-solid has-icon" onclick="startConversation(${product.id})">${icon('message')}<span>${t('contactLabel', 'Contact')}</span></button>
+                ${whatsappLink ? `<a class="btn-whatsapp btn-whatsapp-card has-icon" href="${escapeHtml(whatsappLink)}" target="_blank" rel="noopener">${icon('message')}<span>${t('contactLabel', 'WhatsApp')}</span></a>` : ''}
               </div>
             </div>
           </div>
@@ -7213,6 +7030,7 @@
     function createProductRow(product) {
       const localizedName = localizeProductText(product, 'name', 'nameEn') || product.name;
       const localizedSellerName = localizeSellerName(product);
+      const whatsappLink = buildWhatsAppLink(product);
       return `<div class="product-row">
         ${product.image ? `<img src="${escapeHtml(product.image)}" class="product-row-image" alt="${escapeHtml(localizedName)}" onerror="this.onerror=null; this.src='${FALLBACK_IMAGE_URL}';" />` : `<div class="product-row-image product-image-fallback">${t('noImageFallback', 'No Image')}</div>`}
         <div class="product-row-main">
@@ -7221,7 +7039,7 @@
           <p class="product-row-price">${escapeHtml(formatPrice(product))}</p>
         </div>
         <div>
-          <button class="action-btn contact-btn" onclick="startConversation(${product.id})">${t('contactShortLabel', 'Contact')}</button>
+          ${whatsappLink ? `<a class="btn-whatsapp btn-whatsapp-card has-icon" href="${escapeHtml(whatsappLink)}" target="_blank" rel="noopener">${icon('message')}<span>${t('contactLabel', 'WhatsApp')}</span></a>` : ''}
         </div>
       </div>`;
     }
@@ -7288,6 +7106,8 @@
     }
 
     async function toggleFavorite(productId) {
+      if (!currentUser) closeBikeModal();
+      if (!requireAccount('page-inventory')) return;
       const product = products.find(p => p.id === productId);
       if (!product) return;
       const newCount = (product.favorites || 0) + 1;
@@ -7304,171 +7124,6 @@
         return; // leave the local count as-is rather than show a number that didn't actually save
       }
       renderInventory();
-    }
-
-    // ===== MESSAGING =====
-    function startConversation(productId) {
-      const product = products.find(p => p.id === productId);
-      if (!product || product.sellerId === currentUser.id) {
-        alert(t('cannotMessageAlert', 'Cannot message'));
-        return;
-      }
-
-      const conversationId = `${currentUser.id}-${product.sellerId}`;
-      const existing = conversations[conversationId];
-      conversations[conversationId] = {
-        id: conversationId,
-        productId: productId,
-        buyerId: currentUser.id,
-        buyerName: currentUser.name,
-        sellerId: product.sellerId,
-        sellerName: localizeSellerName(product),
-        sellerPhone: product.sellerPhone,
-        sellerEmail: product.sellerEmail,
-        productName: localizeProductText(product, 'name', 'nameEn') || product.name,
-        createdAt: existing?.createdAt || new Date().toISOString()
-      };
-
-      if (!messages[conversationId]) {
-        messages[conversationId] = [];
-      }
-
-      // Persist immediately so the conversation shows up in the seller's list even before
-      // any message text is sent.
-      saveData();
-
-      currentConversationId = conversationId;
-      showPage('page-messages');
-      renderMessages();
-    }
-
-    // Picks a conversation from the sidebar list.
-    function selectConversation(conversationId) {
-      currentConversationId = conversationId;
-      renderMessages();
-    }
-
-    function renderMessages() {
-      renderConversationList();
-      renderMessageThread();
-    }
-
-    // Renders the left-hand sidebar of all conversations involving the current user,
-    // whether they're the buyer or the seller side.
-    function renderConversationList() {
-      const listContainer = document.getElementById('messagesList');
-      if (!listContainer || !currentUser) return;
-
-      const myConversations = Object.values(conversations)
-        .filter(c => c.buyerId === currentUser.id || c.sellerId === currentUser.id)
-        .sort((a, b) => {
-          const aMsgs = messages[a.id] || [];
-          const bMsgs = messages[b.id] || [];
-          const aTime = aMsgs.length ? aMsgs[aMsgs.length - 1].timestamp : a.createdAt;
-          const bTime = bMsgs.length ? bMsgs[bMsgs.length - 1].timestamp : b.createdAt;
-          return new Date(bTime || 0) - new Date(aTime || 0);
-        });
-
-      if (myConversations.length === 0) {
-        listContainer.innerHTML = `<div class="no-messages"><p>${t('noConversationsYet', 'No conversations yet')}</p></div>`;
-        return;
-      }
-
-      listContainer.innerHTML = myConversations.map(conv => {
-        const iAmBuyer = conv.buyerId === currentUser.id;
-        const linkedProduct = products.find(p => p.id === conv.productId);
-        const otherPartyName = iAmBuyer
-          ? ((linkedProduct ? localizeSellerName(linkedProduct) : '') || conv.sellerName)
-          : conv.buyerName;
-        const productName = linkedProduct
-          ? (localizeProductText(linkedProduct, 'name', 'nameEn') || linkedProduct.name)
-          : conv.productName;
-        const convMessages = messages[conv.id] || [];
-        const lastMsg = convMessages[convMessages.length - 1];
-        const preview = lastMsg
-          ? `${lastMsg.senderId === currentUser.id ? t('youPrefix', 'You: ') : ''}${lastMsg.text}`
-          : t('noMessagesText', 'No messages');
-        const activeClass = conv.id === currentConversationId ? ' active' : '';
-
-        return `
-          <div class="message-item${activeClass}" onclick="selectConversation('${conv.id}')">
-            <div class="message-item-name">${escapeHtml(otherPartyName)} · ${escapeHtml(productName)}</div>
-            <div class="message-item-preview">${escapeHtml(preview)}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // Renders the header, bubbles, and input box for the currently selected conversation.
-    function renderMessageThread() {
-      const contentContainer = document.getElementById('messageContent');
-      const inputSection = document.getElementById('messageInputSection');
-      const header = document.getElementById('messageThreadHeader');
-      const conv = currentConversationId ? conversations[currentConversationId] : null;
-
-      if (!conv) {
-        header.textContent = t('selectConversation', 'Select a conversation to start');
-        inputSection.style.display = 'none';
-        contentContainer.innerHTML = `<div class="no-messages"><p>${t('noMessagesText', 'No messages')}</p></div>`;
-        return;
-      }
-
-      const linkedProduct = products.find(p => p.id === conv.productId);
-      const localizedConversationProductName = linkedProduct
-        ? (localizeProductText(linkedProduct, 'name', 'nameEn') || linkedProduct.name)
-        : conv.productName;
-      const iAmBuyer = conv.buyerId === currentUser.id;
-      const localizedOtherPartyName = iAmBuyer
-        ? ((linkedProduct ? localizeSellerName(linkedProduct) : '') || conv.sellerName)
-        : conv.buyerName;
-      header.textContent = `${localizedConversationProductName} - ${localizedOtherPartyName}`;
-      inputSection.style.display = 'flex';
-
-      const conversationMessages = messages[conv.id] || [];
-      contentContainer.innerHTML = '';
-
-      conversationMessages.forEach(msg => {
-        const bubble = document.createElement('div');
-        bubble.className = `message-bubble ${msg.senderId === currentUser.id ? 'message-sent' : 'message-received'}`;
-        bubble.textContent = msg.text;
-        contentContainer.appendChild(bubble);
-      });
-
-      // Show seller contact info (only meaningful to the buyer side of the thread).
-      if (iAmBuyer) {
-        const infoDiv = document.createElement('div');
-        infoDiv.className = 'message-seller-info';
-        infoDiv.innerHTML = `
-          <strong>${t('sellerInfoTitle', 'Seller Info')}:</strong><br/>
-          ${t('phoneText', 'Phone')}: ${escapeHtml(conv.sellerPhone)}<br/>
-          ${t('emailLabel', 'Email')}: ${escapeHtml(conv.sellerEmail)}
-        `;
-        contentContainer.appendChild(infoDiv);
-      }
-    }
-
-    function sendMessage() {
-      const input = document.getElementById('messageInput');
-      const text = input.value.trim();
-
-      if (!text || !currentConversationId || !conversations[currentConversationId]) return;
-
-      const conversationId = currentConversationId;
-      if (!messages[conversationId]) {
-        messages[conversationId] = [];
-      }
-
-      messages[conversationId].push({
-        id: Date.now(),
-        senderId: currentUser.id,
-        senderName: currentUser.name,
-        text: text,
-        timestamp: new Date().toISOString()
-      });
-
-      saveData();
-      input.value = '';
-      renderMessages();
     }
 
     // ===== RIDES =====
@@ -7539,6 +7194,7 @@
 
       return {
         ...ride,
+        maxParticipants: Number(ride.maxParticipants) || 0,
         participants,
         pendingRequests,
         dateLabel: fmtRideDate(ride.date, ride.time),
@@ -7683,7 +7339,7 @@
     }
 
     async function submitCreateRide() {
-      if (!currentUser) return;
+      if (!requireAccount('page-rides')) return;
       const title = document.getElementById('rideTitle').value.trim();
       const track = document.getElementById('rideTrack').value.trim();
       const date = document.getElementById('rideDate').value;
@@ -7816,8 +7472,8 @@
               <div class="ride-pending-note">${escapeHtml(req.note || '')}</div>
             </div>
             <div style="display:flex;gap:8px;">
-              <button class="ride-accept-btn" onclick="acceptRideRequest(${ride.id}, ${req.id})">${escapeHtml(t('ridesAcceptButton', 'Accept'))}</button>
-              <button class="ride-reject-btn" onclick="rejectRideRequest(${ride.id}, ${req.id})">${escapeHtml(t('ridesRejectButton', 'Reject'))}</button>
+              <button class="ride-accept-btn" onclick="acceptRideRequest(${ride.id}, ${Number(req.id)})">${escapeHtml(t('ridesAcceptButton', 'Accept'))}</button>
+              <button class="ride-reject-btn" onclick="rejectRideRequest(${ride.id}, ${Number(req.id)})">${escapeHtml(t('ridesRejectButton', 'Reject'))}</button>
             </div>
           </div>
         `).join('');
@@ -7854,7 +7510,9 @@
     }
 
     async function requestJoinCurrentRide() {
-      if (!selectedRideId || !currentUser) return;
+      if (!selectedRideId) return;
+      if (!currentUser) closeRideModal();
+      if (!requireAccount('page-rides')) return;
       const ride = rides.find(r => r.id === selectedRideId);
       if (!ride) return;
       const note = document.getElementById('rideJoinNoteInput').value.trim();
@@ -7937,7 +7595,7 @@
       const deleteBtn = isOwner
         ? `<button class="profile-delete-btn" onclick="deleteClub(${club.id})" title="${escapeHtml(t('deleteText', 'Delete'))}">${icon('x')}</button>`
         : '';
-      const joinBtn = club.whatsappLink
+      const joinBtn = /^https:\/\//i.test(club.whatsappLink || '')
         ? `<a class="btn contact-btn-solid" href="${escapeHtml(club.whatsappLink)}" target="_blank" rel="noopener" style="width:100%; box-sizing:border-box; display:block; text-align:center; margin-top:10px;">${escapeHtml(t('clubsJoinButton', 'Join WhatsApp'))}</a>`
         : '';
       return `
@@ -7960,7 +7618,7 @@
     }
 
     async function submitCreateClub() {
-      if (!currentUser) return;
+      if (!requireAccount('page-rides')) return;
       const name = document.getElementById('clubName').value.trim();
       const locationBadge = document.getElementById('clubLocation').value.trim();
       const whatsappLink = document.getElementById('clubWhatsappLink').value.trim();
@@ -7991,6 +7649,10 @@
           headers: { 'Content-Type': 'application/json', ...authHeaders() },
           body: JSON.stringify(newClub),
         });
+        if (res.status === 400) {
+          alert(t('invalidClubLinkAlert', 'Enter a valid WhatsApp group link, like https://chat.whatsapp.com/...'));
+          return;
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         await loadClubs();
       } catch (e) {
