@@ -1122,11 +1122,6 @@
       color: var(--text);
     }
 
-    .seller-rating {
-      color: #f59e0b;
-      font-weight: 600;
-    }
-
     .product-price {
       font-size: 1.5rem;
       font-weight: 900;
@@ -1743,27 +1738,6 @@
     }
 
     /* شارة الخصم والتوفير */
-    .save-badge {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: #e74c3c;
-      color: white;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      z-index: 5;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
-
-    .price-original {
-      text-decoration: line-through;
-      color: var(--muted);
-      font-size: 0.9rem;
-      font-weight: 500;
-    }
-
     /* ===== Quick Size Filter (Inventory page) ===== */
     /* Dark card is a deliberate one-off (not var(--card)/var(--text)) —
        it's meant to stand out as a distinct "tool" banner above the filter
@@ -2437,13 +2411,6 @@
       width: 100%;
     }
 
-    .modal-save-badge {
-      position: relative;
-      top: 0;
-      right: 0;
-      margin-right: 8px;
-    }
-
     .modal-notes {
       background: var(--bg);
       border-radius: 10px;
@@ -2480,11 +2447,6 @@
     .modal-seller-name {
       font-weight: 800;
       color: var(--text-color);
-    }
-
-    .modal-seller-rating {
-      color: #F5A623;
-      font-weight: 700;
     }
 
     .modal-actions {
@@ -4617,8 +4579,6 @@
           <h2 class="modal-title" id="modalTitle"></h2>
           <div class="modal-price-row">
             <span class="modal-price" id="modalPrice"></span>
-            <span class="price-original" id="modalOriginalPrice"></span>
-            <span id="modalSaveBadge" class="save-badge modal-save-badge"></span>
           </div>
           <div class="modal-spec-grid" id="modalSpecs"></div>
           <div class="modal-notes" id="modalNotes"></div>
@@ -4627,7 +4587,6 @@
               <div class="modal-seller-label" data-i18n="modalSellerLabel">البائع</div>
               <div class="modal-seller-name" id="modalSellerName"></div>
             </div>
-            <div class="modal-seller-rating" id="modalSellerRating"></div>
           </div>
           <div class="modal-actions">
             <button class="btn modal-contact-btn has-icon" id="modalContactBtn"><svg class="icon"><use href="#i-message"></use></svg><span data-i18n="modalContactSeller">تواصل مع البائع</span></button>
@@ -4984,7 +4943,6 @@
         modalSpecCondition: 'الحالة',
         modalNotesTitle: 'ملاحظات',
         modalNoExtraNotes: 'لا توجد ملاحظات إضافية',
-        modalSavePrefix: 'وفّر',
         rejectTitle: 'رفض المنتج',
         rejectDesc: 'أرسل ملاحظات واضحة للبائع حتى يتمكن من تصحيح الإعلان.',
         rejectReasonLabel: 'سبب الرفض / الملاحظات للبائع',
@@ -5487,7 +5445,6 @@
         modalSpecCondition: 'Condition',
         modalNotesTitle: 'Notes',
         modalNoExtraNotes: 'No additional notes',
-        modalSavePrefix: 'Save',
         rejectTitle: 'Reject Product',
         rejectDesc: 'Send clear notes to the seller so they can fix the listing.',
         rejectReasonLabel: 'Rejection reason / notes for seller',
@@ -6491,12 +6448,8 @@
       const localizedSize = localizeProductText(product, 'size', 'sizeEn') || product.size || '—';
       const localizedColor = localizeProductText(product, 'color', 'colorEn') || product.color || '—';
       const localizedModel = localizeProductText(product, 'model', 'modelEn') || product.model || '—';
-      const normalizedCondition = normalizeConditionValue(product.condition);
-      const savePct = normalizedCondition === 'excellent' ? 15 : normalizedCondition === 'good' ? 30 : 50;
-      const originalPrice = Math.round(product.price * (1 + savePct / 100) / 10) * 10;
       const status = product.availability || 'available';
       const statusClass = ['available', 'reserved', 'sold'].includes(status) ? status : 'available';
-      const ratingText = String(product.sellerRating || '5').includes('★') ? String(product.sellerRating) : `★ ${product.sellerRating || 5}`;
 
       document.getElementById('modalImageWrap').innerHTML = product.image
         ? `<img src="${escapeHtml(product.image)}" class="modal-image" alt="${escapeHtml(localizedName)}" onerror="this.onerror=null; this.src='${FALLBACK_IMAGE_URL}';" />`
@@ -6509,10 +6462,7 @@
       `;
       document.getElementById('modalTitle').textContent = localizedName;
       document.getElementById('modalPrice').textContent = formatPrice(product);
-      document.getElementById('modalOriginalPrice').textContent = formatPrice(product, originalPrice);
-      document.getElementById('modalSaveBadge').textContent = `${t('modalSavePrefix', currentLanguage === 'ar' ? 'وفّر' : 'Save')} ${savePct}%`;
       document.getElementById('modalSellerName').textContent = localizeSellerName(product);
-      document.getElementById('modalSellerRating').textContent = ratingText;
       document.getElementById('modalSpecs').innerHTML = `
         <div class="modal-spec"><div class="modal-spec-label">${t('modalSpecSize', 'Size')}</div><div class="modal-spec-value">${escapeHtml(localizedSize)}</div></div>
         <div class="modal-spec"><div class="modal-spec-label">${t('modalSpecColor', 'Color')}</div><div class="modal-spec-value">${escapeHtml(localizedColor)}</div></div>
@@ -6898,8 +6848,8 @@
       return currentLanguage === 'ar' ? c.symbolAr : c.currency;
     }
 
-    function formatPrice(product, amount = product.price) {
-      return `${amount} ${currencyLabel(productCountryCode(product))}`;
+    function formatPrice(product) {
+      return `${product.price} ${currencyLabel(productCountryCode(product))}`;
     }
 
     function priceInAed(product) {
@@ -7213,20 +7163,6 @@
       const typeLabel = translateInventoryType(product.type);
       const localizedName = localizeProductText(product, 'name', 'nameEn') || product.name;
 
-      const hasOriginal = Number(product.originalPrice || 0) > Number(product.price || 0);
-      const savePctFromOriginal = hasOriginal
-        ? Math.round(((Number(product.originalPrice) - Number(product.price)) / Number(product.originalPrice)) * 100)
-        : 0;
-
-      // Fallback calculation for user-generated products that do not carry original price.
-      const normalizedCondition = normalizeConditionValue(product.condition);
-      const fallbackSavePct = normalizedCondition === 'excellent' ? 15 : normalizedCondition === 'good' ? 30 : 50;
-      const savePct = hasOriginal ? savePctFromOriginal : fallbackSavePct;
-      const originalPrice = hasOriginal
-        ? Number(product.originalPrice)
-        : Math.round(Number(product.price || 0) * (1 + savePct / 100) / 10) * 10;
-
-      const saveTxt = currentLanguage === 'ar' ? `وفّر ${savePct}%` : `Save ${savePct}%`;
       // Availability (for-sale state) is tracked separately from `status` (moderation state)
       // so an approved listing shows "Available" instead of "Published".
       const status = product.availability || 'available';
@@ -7234,13 +7170,11 @@
       const conditionText = localizeCondition(product.condition);
       const locationText = formatLocation(product);
       const frameText = translateMaterial(product.frameMaterial);
-      const ratingText = String(product.sellerRating || '5').includes('★') ? String(product.sellerRating) : `★ ${product.sellerRating || 5}`;
       const localizedSellerName = localizeSellerName(product);
       const whatsappLink = buildWhatsAppLink(product);
 
       return `
         <div class="product-card product-card-clickable" onclick="openBikeModal(${product.id})">
-          ${savePct > 0 ? `<div class="save-badge">${escapeHtml(saveTxt)}</div>` : ''}
           ${product.image
             ? `<img src="${escapeHtml(product.image)}" class="product-image" alt="${escapeHtml(localizedName)}" onerror="this.onerror=null; this.src='${FALLBACK_IMAGE_URL}';" />`
             : `<div class="product-image product-image-fallback">${t('noImageFallback', 'No Image')}</div>`}
@@ -7261,12 +7195,10 @@
             </div>
             <div class="seller-info">
               <span class="seller-name has-icon">${icon('user')}${escapeHtml(localizedSellerName)}</span>
-              <span class="seller-rating">${escapeHtml(ratingText)}</span>
             </div>
             <div class="product-price-contact-row" onclick="event.stopPropagation()">
               <div class="product-price-block">
                 <span class="product-price">${escapeHtml(formatPrice(product))}</span>
-                ${originalPrice ? `<span class="price-original">${escapeHtml(formatPrice(product, originalPrice))}</span>` : ''}
               </div>
               <div class="product-contact-actions">
                 ${whatsappLink ? `<a class="btn-whatsapp btn-whatsapp-icon" href="${escapeHtml(whatsappLink)}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp" onclick="event.stopPropagation()">${icon('message')}</a>` : ''}
