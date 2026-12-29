@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.116.0",
-    "@capacitor/core": "^8.5.0"
+    "@capacitor/core": "^8.5.0",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@capacitor/android": "^8.5.0",

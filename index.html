@@ -1406,6 +1406,11 @@
     }
     .review-product-ai-note .icon { color: #9B59B6; margin-top: 2px; }
 
+    .integration-list { list-style: none; padding: 0; margin: 0 0 16px; line-height: 2; overflow-wrap: anywhere; }
+    .integration-list li { display: flex; }
+    .social-result { font-size: 0.82rem; margin-top: 4px; overflow-wrap: anywhere; }
+    .social-result button { margin-top: 4px; }
+
     .status-badge-sm {
       font-size: 0.7rem;
     }
@@ -4127,6 +4132,7 @@
           </div>
         </div>
 
+        <p class="muted-text" data-i18n="socialNotice">بعد قبول إعلانك ننشره في الموقع، وننشر صوره وتفاصيله في حسابات Pedalex في إنستغرام وتيك توك، بدون اسمك ورقمك.</p>
         <button class="btn add-product-cta" id="addProductBtn" onclick="addProduct()" data-i18n="addProductButton">إضافة المنتج</button>
         <button class="btn btn-muted is-hidden" id="cancelEditBtn" onclick="cancelEdit()" data-i18n="cancelEditButton">إلغاء التعديل</button>
       </div>
@@ -4228,6 +4234,12 @@
           <div id="pendingProductsContainer">
             <div class="empty-state"><p data-i18n="noPendingProducts">لا توجد منتجات بانتظار المراجعة</p></div>
           </div>
+        </div>
+
+        <div class="admin-section">
+          <h2 data-i18n="integrationsTitle">التنبيهات وحسابات التواصل</h2>
+          <ul class="integration-list" id="integrationList"></ul>
+          <button class="btn btn-auto" id="testAlertBtn" onclick="sendTestAlert()" data-i18n="testAlertButton">أرسل لي تنبيها تجريبيا</button>
         </div>
 
         <div class="admin-section">
@@ -4831,7 +4843,7 @@
             '<h4>1. طبيعة المنصة</h4>' +
             '<p>Pedalex سوق إعلانات مبوّبة يربط بائعين ومشترين مستقلين لبيع وشراء الدراجات ومعداتها. المنصة لا تملك أي من المنتجات المعروضة ولا تتوسط بالمدفوعات — التواصل والاتفاق على السعر والدفع يتم مباشرة بين البائع والمشتري عبر واتساب.</p>' +
             '<h4>2. مراجعة الإعلانات</h4>' +
-            '<p>كل إعلان جديد أو معدّل يمر بفحص آلي قبل نشره. ما يستوفي المعايير يُنشر مباشرة، والباقي يراجعه فريق الإدارة، وقد يُرفض أو يُطلب من البائع تعديله.</p>' +
+            '<p>كل إعلان جديد أو معدّل يمر بفحص آلي قبل نشره. ما يستوفي المعايير يُنشر مباشرة، والباقي يراجعه فريق الإدارة، وقد يُرفض أو يُطلب من البائع تعديله. وبعد قبوله قد ننشر صوره وتفاصيله في حسابات Pedalex في مواقع التواصل، بدون اسم البائع ورقمه.</p>' +
             '<h4>3. إخلاء المسؤولية</h4>' +
             '<p>المنصة غير مسؤولة عن حالة أو سلامة أو أصل ملكية أي دراجة معروضة. يتحمل المشتري مسؤولية فحص المنتج شخصيًا أو عبر فني مختص والتأكد منه قبل إتمام أي عملية شراء أو تحويل مالي.</p>' +
             '<h4>4. التزامات البائع</h4>' +
@@ -4843,7 +4855,7 @@
             '<h4>2. كيف نستخدم بياناتك</h4>' +
             '<p>يُستخدم رقم هاتفك لتفعيل زر التواصل المباشر عبر واتساب بينك وبين المشترين المهتمين. تُستخدم بيانات حسابك لتسجيل الدخول وعرض إعلاناتك.</p>' +
             '<h4>3. مشاركة البيانات</h4>' +
-            '<p>لا نبيع بياناتك ولا نشاركها مع أي جهة خارجية لأغراض تسويقية. بياناتك تبقى ضمن نطاق الموقع فقط.</p>' +
+            '<p>لا نبيع بياناتك ولا نشاركها مع أي جهة خارجية لأغراض تسويقية. بيانات حسابك تبقى ضمن نطاق الموقع. أما صور إعلانك وتفاصيله (الاسم والسعر والمقاس والحالة والملاحظات والمدينة) فننشرها أيضًا في حسابات Pedalex في إنستغرام وتيك توك عبر خدمة Buffer، بدون اسمك ورقمك. لحذف منشور إعلانك تواصل معنا.</p>' +
             '<h4>4. المساعد الذكي</h4>' +
             '<p>عند استخدامك ميزة الدردشة الذكية، تُرسل رسائلك إلى مزوّد خدمة الذكاء الاصطناعي (Anthropic) لغرض توليد الرد فقط. وعند إضافة إعلان أو تعديله، تُرسل إليه تفاصيل المنتج وصورته لفحص الإعلان قبل نشره.</p>' +
             '<h4>5. التخزين المحلي بالمتصفح/التطبيق</h4>' +
@@ -4894,6 +4906,28 @@
         editListingButton: 'تعديل',
         editPublishedSuccess: '✅ تم حفظ التعديلات ونشرها.',
         editReviewSuccess: '✅ تم حفظ التعديلات. سيُنشر إعلانك بعد المراجعة.',
+        integrationsTitle: 'التنبيهات وحسابات التواصل',
+        integrationsFailed: 'تعذّر فحص الربط.',
+        integrationEmailOn: 'التنبيهات تُرسل إلى {to}',
+        integrationEmailOff: 'التنبيهات متوقفة: أضف RESEND_API_KEY في Render',
+        integrationAiOn: 'الفحص التلقائي مفعّل',
+        integrationAiOff: 'الفحص التلقائي متوقف: كل الإعلانات تنتظر مراجعتك',
+        integrationSocialOff: 'النشر في حسابات التواصل متوقف: أضف BUFFER_API_KEY في Render',
+        integrationSocialError: 'تعذّر الاتصال بـ Buffer: {error}',
+        integrationAccountOn: '{service} متصل: {name}',
+        integrationAccountOff: '{service} غير متصل: أعد ربط {name} في Buffer',
+        serviceInstagram: 'إنستغرام',
+        serviceTiktok: 'تيك توك',
+        testAlertButton: 'أرسل لي تنبيها تجريبيا',
+        testAlertSent: 'أُرسل التنبيه إلى {to}. إن لم يصلك خلال دقائق فابحث في الرسائل غير المرغوبة.',
+        testAlertFailed: 'لم يُرسل التنبيه: {error}',
+        socialSent: 'نُشر في {service}',
+        socialSending: 'قيد النشر في {service}',
+        socialFailed: 'لم يُنشر في {service}: {error}',
+        socialPostButton: 'انشر في حسابات التواصل',
+        socialPosting: 'جارٍ النشر...',
+        socialPostFailed: 'تعذّر النشر: {error}',
+        socialNotice: 'بعد قبول إعلانك ننشره في الموقع، وننشر صوره وتفاصيله في حسابات Pedalex في إنستغرام وتيك توك، بدون اسمك ورقمك.',
         imagesHint: 'حتى 6 صور. الأولى هي الرئيسية، واضغط على أي صورة لتجعلها الرئيسية.',
         mainImageLabel: 'الرئيسية',
         imageUnreadableAlert: 'تعذّر فتح إحدى الصور. جرّب صورة JPG أو PNG.',
@@ -5335,7 +5369,7 @@
             '<h4>1. What this platform is</h4>' +
             '<p>Pedalex is a classifieds marketplace connecting independent buyers and sellers of bikes and cycling gear. The platform does not own any listed item and does not process payments — contact, price agreement, and payment happen directly between buyer and seller over WhatsApp.</p>' +
             '<h4>2. Listing review</h4>' +
-            '<p>Every new or edited listing goes through an automatic check. Listings that meet the criteria go live right away. Our admin team reviews the rest, and may reject a listing or send it back to the seller for changes.</p>' +
+            '<p>Every new or edited listing goes through an automatic check. Listings that meet the criteria go live right away. Our admin team reviews the rest, and may reject a listing or send it back to the seller for changes. Once accepted, its photos and details may be posted on the Pedalex social media accounts, without the seller\'s name or number.</p>' +
             '<h4>3. Disclaimer</h4>' +
             '<p>The platform is not responsible for the condition, safety, or ownership history of any listed bike. Buyers are responsible for inspecting an item themselves, or through a qualified mechanic, before completing any purchase or payment.</p>' +
             '<h4>4. Seller obligations</h4>' +
@@ -5347,7 +5381,7 @@
             '<h4>2. How we use your data</h4>' +
             '<p>Your phone number powers the direct WhatsApp contact button between you and interested buyers. Your account data is used to sign you in and show your own listings.</p>' +
             '<h4>3. Data sharing</h4>' +
-            '<p>We do not sell your data or share it with any third party for marketing purposes. Your data stays within the site.</p>' +
+            '<p>We do not sell your data or share it with any third party for marketing purposes. Your account details stay within the site. Your listing\'s photos and details (name, price, size, condition, notes and city) are also posted on the Pedalex Instagram and TikTok accounts through a service called Buffer, without your name or number. To have a post about your listing removed, contact us.</p>' +
             '<h4>4. The AI assistant</h4>' +
             '<p>When you use the chat assistant, your messages are sent to our AI provider (Anthropic) solely to generate a reply. When you post or edit a listing, its details and photo are sent there to check it before it goes live.</p>' +
             '<h4>5. Local storage</h4>' +
@@ -5398,6 +5432,28 @@
         editListingButton: 'Edit',
         editPublishedSuccess: '✅ Your changes are saved and live.',
         editReviewSuccess: '✅ Your changes are saved. The listing goes live again after review.',
+        integrationsTitle: 'Alerts and social accounts',
+        integrationsFailed: 'Could not check the connections.',
+        integrationEmailOn: 'Alerts go to {to}',
+        integrationEmailOff: 'Alerts are off: add RESEND_API_KEY in Render',
+        integrationAiOn: 'Automatic check is on',
+        integrationAiOff: 'Automatic check is off: every listing waits for your review',
+        integrationSocialOff: 'Social posting is off: add BUFFER_API_KEY in Render',
+        integrationSocialError: 'Could not reach Buffer: {error}',
+        integrationAccountOn: '{service} connected: {name}',
+        integrationAccountOff: '{service} disconnected: reconnect {name} in Buffer',
+        serviceInstagram: 'Instagram',
+        serviceTiktok: 'TikTok',
+        testAlertButton: 'Send me a test alert',
+        testAlertSent: 'Alert sent to {to}. If it does not arrive in a few minutes, check your spam folder.',
+        testAlertFailed: 'The alert was not sent: {error}',
+        socialSent: 'Posted on {service}',
+        socialSending: 'Being posted on {service}',
+        socialFailed: 'Not posted on {service}: {error}',
+        socialPostButton: 'Post on social accounts',
+        socialPosting: 'Posting...',
+        socialPostFailed: 'Could not post: {error}',
+        socialNotice: 'Once accepted, your listing goes live here, and its photos and details are posted on the Pedalex Instagram and TikTok accounts, without your name or number.',
         imagesHint: 'Up to 6 photos. The first is the main one. Tap any photo to make it the main one.',
         mainImageLabel: 'Main',
         imageUnreadableAlert: 'One of the photos could not be opened. Try a JPG or PNG.',
@@ -6463,6 +6519,18 @@
 
     // Called once products are loaded. #product-<id> is the older share link.
     function openPageFromAddress() {
+      // Sent in the emails about new listings.
+      const review = location.hash.match(/^#review-(\d+)$/);
+      if (review) {
+        if (!currentUser) { openAuth('login'); return; } // comes back here after signing in
+        if (!currentUser.isAdmin) return;
+        showPage('page-admin');
+        loadAdminData().then(() => {
+          const row = document.getElementById(`review-card-${review[1]}`) || document.getElementById(`product-row-${review[1]}`);
+          if (row) row.scrollIntoView({ block: 'center' });
+        });
+        return;
+      }
       if (location.pathname === '/terms' || location.pathname === '/privacy') {
         openLegalPage(location.pathname.slice(1));
         return;
@@ -8107,8 +8175,84 @@
       }
     }
 
+    const SOCIAL_SERVICE_KEYS = { instagram: 'serviceInstagram', tiktok: 'serviceTiktok' };
+    let socialOn = false;
+
+    async function loadIntegrations() {
+      const list = document.getElementById('integrationList');
+      const show = (lines) => {
+        list.innerHTML = lines.map(([ok, text]) => `<li class="has-icon">${icon(ok ? 'check-circle' : 'x-circle')}<span>${escapeHtml(text)}</span></li>`).join('');
+      };
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/integrations`, { headers: authHeaders() });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const { email, ai, social } = await res.json();
+        socialOn = social.on;
+        const lines = [
+          [email.on, email.on ? tf('integrationEmailOn', { to: email.to }) : t('integrationEmailOff')],
+          [ai.on, ai.on ? t('integrationAiOn') : t('integrationAiOff')],
+        ];
+        if (!social.on) lines.push([false, t('integrationSocialOff')]);
+        else if (social.error) lines.push([false, tf('integrationSocialError', { error: social.error })]);
+        social.accounts.forEach(({ service, name, ok }) => {
+          lines.push([ok, tf(ok ? 'integrationAccountOn' : 'integrationAccountOff', { service: t(SOCIAL_SERVICE_KEYS[service]), name })]);
+        });
+        show(lines);
+      } catch (e) {
+        console.error('Error checking integrations:', e);
+        show([[false, t('integrationsFailed')]]);
+      }
+    }
+
+    async function sendTestAlert() {
+      const btn = document.getElementById('testAlertBtn');
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/test-alert`, { method: 'POST', headers: authHeaders() });
+        const data = await res.json();
+        alert(res.ok ? tf('testAlertSent', { to: data.to }) : tf('testAlertFailed', { error: data.error }));
+      } catch (e) {
+        alert(tf('testAlertFailed', { error: e.message }));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // Where a published listing was posted, with a button while any account lacks it.
+    function socialResultHtml(product) {
+      if (product.status === 'rejected') return '';
+      const posts = Object.entries(product.social?.posts || {});
+      const lines = posts.map(([service, post]) => {
+        const name = t(SOCIAL_SERVICE_KEYS[service]);
+        if (post.status === 'error') return escapeHtml(tf('socialFailed', { service: name, error: post.error }));
+        const text = escapeHtml(tf(post.status === 'sent' ? 'socialSent' : 'socialSending', { service: name }));
+        return /^https:\/\//.test(post.url || '') ? `<a href="${escapeHtml(post.url)}" target="_blank" rel="noopener">${text}</a>` : text;
+      });
+      if (product.social?.error) lines.push(escapeHtml(product.social.error));
+      const incomplete = !posts.length || product.social?.error || posts.some(([, post]) => post.status === 'error');
+      if (socialOn && incomplete && product.availability !== 'sold') {
+        lines.push(`<button class="admin-toggle-btn grant" onclick="postToSocial(${product.id}, this)">${t('socialPostButton')}</button>`);
+      }
+      return lines.length ? `<div class="social-result">${lines.join('<br />')}</div>` : '';
+    }
+
+    async function postToSocial(productId, btn) {
+      btn.disabled = true;
+      btn.textContent = t('socialPosting');
+      try {
+        const res = await fetch(`${API_BASE}/api/products/${productId}/social`, { method: 'POST', headers: authHeaders() });
+        const data = await res.json();
+        const error = res.ok ? data.failures.join(' ') : data.error;
+        if (error) alert(tf('socialPostFailed', { error }));
+      } catch (e) {
+        alert(tf('socialPostFailed', { error: e.message }));
+      }
+      await loadProducts();
+      loadAdminData();
+    }
+
     async function loadAdminData() {
-      await loadUsers();
+      await Promise.all([loadUsers(), loadIntegrations()]);
       const usersTable = document.getElementById('usersTable');
       const productsTable = document.getElementById('productsTable');
 
@@ -8164,8 +8308,8 @@
 
       // ---- All products table (approved + rejected) ----
       productsTable.innerHTML = products.filter(p => p.status !== 'pending').map(product => `
-        <tr>
-          <td>${escapeHtml(localizeProductText(product, 'name', 'nameEn') || product.name)} <span class="status-badge status-badge-sm ${product.status === 'approved' ? 'status-approved' : 'status-rejected'}">${product.status === 'approved' ? icon('check-circle') + ' ' + t('publishedTag', 'Published') : icon('x-circle') + ' ' + t('rejectedTag', 'Rejected')}</span>${product.aiDecision === 'approve' && product.status === 'approved' ? `<span class="status-badge status-badge-sm status-ai-approved" title="${escapeHtml(product.aiReason || '')}">${icon('check-circle')} ${t('aiApprovedTag', 'AI-approved')}</span>` : ''}${product.source === 'whatsapp' ? `<span class="status-badge status-badge-sm status-whatsapp-source">${icon('message')} ${t('whatsappSourceTag', 'Via WhatsApp')}</span>` : ''}</td>
+        <tr id="product-row-${product.id}">
+          <td>${escapeHtml(localizeProductText(product, 'name', 'nameEn') || product.name)} <span class="status-badge status-badge-sm ${product.status === 'approved' ? 'status-approved' : 'status-rejected'}">${product.status === 'approved' ? icon('check-circle') + ' ' + t('publishedTag', 'Published') : icon('x-circle') + ' ' + t('rejectedTag', 'Rejected')}</span>${product.aiDecision === 'approve' && product.status === 'approved' ? `<span class="status-badge status-badge-sm status-ai-approved" title="${escapeHtml(product.aiReason || '')}">${icon('check-circle')} ${t('aiApprovedTag', 'AI-approved')}</span>` : ''}${product.source === 'whatsapp' ? `<span class="status-badge status-badge-sm status-whatsapp-source">${icon('message')} ${t('whatsappSourceTag', 'Via WhatsApp')}</span>` : ''}${socialResultHtml(product)}</td>
           <td>${escapeHtml(localizeSellerName(product))}</td>
           <td>${escapeHtml(formatPrice(product))}</td>
           <td><button class="delete-btn" onclick="deleteProduct(${product.id})">${t('deleteText', 'Delete')}</button></td>

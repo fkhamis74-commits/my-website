@@ -1088,6 +1088,7 @@ async function handleWhatsAppMessage(req, res) {
     const products = loadProductsFromDisk();
     products.push(newProduct);
     saveProductsToDisk(products);
+    announceListing(newProduct);
 
     const appUrl = process.env.APP_PUBLIC_URL || 'https://pedalexbikes.com';
     await sendWhatsAppMessage(
@@ -1638,9 +1639,13 @@ function canManageProduct(product, user) {
 }
 
 function productForViewer(product, user) {
-  if (canManageProduct(product, user)) return product;
+  if (user?.isAdmin) return product;
+  if (canManageProduct(product, user)) {
+    const { social, ...own } = product;
+    return own;
+  }
   if (product.status && product.status !== 'approved') return null;
-  const { sellerEmail, adminNotes, aiDecision, aiReason, ...visible } = product;
+  const { sellerEmail, adminNotes, aiDecision, aiReason, social, ...visible } = product;
   return visible;
 }
 
@@ -1860,6 +1865,355 @@ function requestedImages(body) {
   return 'images' in body ? body.images : 'image' in body ? body.image : undefined;
 }
 
+// ---- New listings: email to the owner, post on the shop's social accounts -----
+// Every new listing emails the owner. A published one is also posted, once, to
+// the Instagram and TikTok accounts connected in Buffer (Snapchat isn't
+// supported there). Needs BUFFER_API_KEY (scopes: account:read, posts:read,
+// posts:write, assets:read, assets:write); without it nothing is posted.
+// The outcome is kept on the listing as `social`, which only admins get to see.
+const SOCIAL_SERVICES = { instagram: 'إنستغرام', tiktok: 'تيك توك' };
+const SOCIAL_MAX_POSTS_PER_DAY = 10; // the rest wait for an admin to post them
+const SOCIAL_STUCK_AFTER_MS = 10 * 60_000;
+const SOCIAL_CHECK_DELAYS_MS = [60_000, 180_000, 600_000, 1_800_000];
+const CONDITION_NAMES = { excellent: 'ممتازة', good: 'جيدة', acceptable: 'مقبولة' };
+
+function ownerEmail() {
+  return process.env.CONTACT_TO_EMAIL || 'pedalexbikes@gmail.com';
+}
+
+async function bufferQuery(query, input) {
+  const res = await fetch('https://api.buffer.com', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.BUFFER_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, variables: input ? { input } : {} }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || body.errors?.length || !body.data) {
+    throw new Error(`Buffer ${res.status}: ${body.errors?.[0]?.message || body.message || 'unexpected response'}`);
+  }
+  return body.data;
+}
+
+// { organizationId, channels } for the accounts posts go to, looked up again after ten minutes.
+let socialAccountsCache = null;
+async function socialAccounts() {
+  if (socialAccountsCache && socialAccountsCache.expiresAt > Date.now()) return socialAccountsCache;
+  const { account } = await bufferQuery('query { account { organizations { id } } }');
+  for (const { id } of account.organizations) {
+    const { channels } = await bufferQuery(
+      'query ($input: ChannelsInput!) { channels(input: $input) { id name service isDisconnected isLocked } }',
+      { organizationId: id }
+    );
+    const usable = channels.filter((c) => Object.hasOwn(SOCIAL_SERVICES, c.service));
+    if (!usable.length) continue;
+    socialAccountsCache = { organizationId: id, channels: usable, expiresAt: Date.now() + 600_000 };
+    return socialAccountsCache;
+  }
+  throw new Error('No Instagram or TikTok account is connected in Buffer.');
+}
+
+// Instagram refuses very tall or wide photos, so each one is placed whole on a
+// 4:5 canvas over a blurred copy of itself.
+async function socialImage(address) {
+  const photo = readImage(address);
+  if (!photo) return null;
+  const sharp = require('sharp');
+  const source = await sharp(Buffer.from(photo.data, 'base64')).rotate().toBuffer();
+  const size = { width: 1080, height: 1350 };
+  const front = await sharp(source).resize({ ...size, fit: 'inside' }).toBuffer();
+  return sharp(source)
+    .resize({ ...size, fit: 'cover' })
+    .blur(30)
+    .modulate({ brightness: 0.7 })
+    .composite([{ input: front, gravity: 'centre' }])
+    .flatten({ background: '#ffffff' })
+    .jpeg({ quality: 88 })
+    .toBuffer();
+}
+
+async function uploadToBuffer(jpeg, filename, organizationId) {
+  const b64 = (text) => Buffer.from(text).toString('base64');
+  const res = await fetch('https://uploads.buffer.com/uploads', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.BUFFER_API_KEY}`,
+      'Tus-Resumable': '1.0.0',
+      'Content-Type': 'application/offset+octet-stream',
+      'Upload-Length': String(jpeg.length),
+      'Upload-Metadata': `filename ${b64(filename)},organizationId ${b64(organizationId)}`,
+    },
+    body: jpeg,
+    signal: AbortSignal.timeout(60_000),
+  });
+  const asset = await res.json().catch(() => ({}));
+  if (!res.ok || !asset.id) throw new Error(`Buffer upload ${res.status}: ${asset.message || asset.error || 'unexpected response'}`);
+  return asset.id;
+}
+
+function listingSummary(product) {
+  const country = GULF_COUNTRIES[countryCodeOf(product)];
+  return {
+    price: `${product.price} ${country.currency}`,
+    place: [product.location === 'أخرى' ? '' : product.location, country.nameAr].filter(Boolean).join('، '),
+    condition: CONDITION_NAMES[product.condition] || product.condition,
+    url: `${SITE_URL}/bike/${product.id}`,
+  };
+}
+
+// The seller's name and phone stay on the site. Notes are left out if they
+// hold contact details, which an admin may have let through.
+function socialCaption(product) {
+  const { price, place, condition, url } = listingSummary(product);
+  const notes = product.notes && !hasContactDetails(product.notes) ? String(product.notes).slice(0, 400) : '';
+  return [
+    `للبيع: ${product.name}`,
+    [
+      `السعر: ${price}`,
+      `المكان: ${place}`,
+      product.size && `المقاس: ${product.size}`,
+      condition && `الحالة: ${condition}`,
+    ].filter(Boolean).join('\n'),
+    notes,
+    `التفاصيل والتواصل مع البائع على الموقع:\n${url.replace(/^https?:\/\//, '')}`,
+    `#Pedalex #دراجات_هوائية #دراجات_مستعملة #${GULF_COUNTRIES[countryCodeOf(product)].nameAr} #الخليج`,
+  ].filter(Boolean).join('\n\n');
+}
+
+// Applies `change` to the stored `social` record. Returns the listing, or null
+// if it has been deleted meanwhile.
+function updateSocial(id, change) {
+  const products = loadProductsFromDisk();
+  const product = products.find((p) => String(p.id) === String(id));
+  if (!product) return null;
+  product.social = change(product.social || { posts: {} });
+  saveProductsToDisk(products);
+  return product;
+}
+
+function setSocialPost(id, service, post) {
+  return updateSocial(id, (social) => ({ ...social, posts: { ...social.posts, [service]: post } }));
+}
+
+function socialFailures(social) {
+  const failed = Object.entries(social?.posts || {})
+    .filter(([, post]) => post.status === 'error')
+    .map(([service, post]) => `${SOCIAL_SERVICES[service]}: ${post.error}`);
+  return [social?.error, ...failed].filter(Boolean);
+}
+
+function isSocialBusy(social) {
+  return !!social?.startedAt && Date.now() - Date.parse(social.startedAt) < SOCIAL_STUCK_AFTER_MS;
+}
+
+// Posts a published listing to every connected account that doesn't have it
+// yet. Never throws: whatever goes wrong is stored on the listing.
+async function postListingToSocial(id, { byAdmin = false } = {}) {
+  const products = loadProductsFromDisk();
+  const listing = products.find((p) => String(p.id) === String(id));
+  if (!listing || listing.status !== 'approved' || isSocialBusy(listing.social)) return;
+  const today = products.filter((p) => Date.now() - Date.parse(p.social?.postedAt) < 86_400_000).length;
+  if (!byAdmin && today >= SOCIAL_MAX_POSTS_PER_DAY) {
+    updateSocial(id, (social) => ({ ...social, error: `وصلت المنشورات التلقائية إلى حدها اليومي (${SOCIAL_MAX_POSTS_PER_DAY}). انشره من صفحة الإدارة.` }));
+    return;
+  }
+  updateSocial(id, (social) => ({ ...social, startedAt: new Date().toISOString(), error: '' }));
+  try {
+    const { organizationId, channels } = await socialAccounts();
+    const waiting = channels.filter(({ service }) => {
+      const post = listing.social?.posts?.[service];
+      return !post || post.status === 'error';
+    });
+    if (!waiting.length) return;
+
+    const assets = [];
+    for (const address of productImages(listing)) {
+      const jpeg = await socialImage(address);
+      if (!jpeg) continue;
+      const assetId = await uploadToBuffer(jpeg, `pedalex-${id}-${assets.length + 1}.jpg`, organizationId);
+      assets.push({ image: { id: assetId, metadata: { altText: String(listing.name) } } });
+    }
+    if (!assets.length) throw new Error('لا توجد صورة صالحة للنشر.');
+
+    for (const channel of waiting) {
+      // It may have been deleted, sold or edited while the photos were uploading.
+      const current = loadProductsFromDisk().find((p) => String(p.id) === String(id));
+      if (!current || current.status !== 'approved' || current.availability === 'sold') return;
+      try {
+        if (channel.isDisconnected || channel.isLocked) throw new Error('الحساب غير متصل في Buffer. أعد ربطه هناك.');
+        const { createPost } = await bufferQuery(
+          `mutation ($input: CreatePostInput!) { createPost(input: $input) {
+            ... on PostActionSuccess { post { id status } }
+            ... on MutationError { message }
+          } }`,
+          {
+            channelId: channel.id,
+            text: socialCaption(current),
+            schedulingType: 'automatic',
+            mode: 'shareNow',
+            assets,
+            ...(channel.service === 'instagram' ? { metadata: { instagram: { type: 'post', shouldShareToFeed: true } } } : {}),
+          }
+        );
+        if (!createPost.post) throw new Error(createPost.message || 'لم يقبل Buffer المنشور.');
+        setSocialPost(id, channel.service, { id: createPost.post.id, status: 'sending' });
+        updateSocial(id, (social) => ({ ...social, postedAt: new Date().toISOString() }));
+      } catch (e) {
+        console.error(`Posting listing ${id} to ${channel.service} failed:`, e);
+        setSocialPost(id, channel.service, { status: 'error', error: String(e.message).slice(0, 300) });
+      }
+    }
+  } catch (e) {
+    console.error(`Posting listing ${id} to social media failed:`, e);
+    socialAccountsCache = null;
+    updateSocial(id, (social) => ({ ...social, error: String(e.message).slice(0, 300) }));
+  } finally {
+    updateSocial(id, (social) => ({ ...social, startedAt: null }));
+  }
+  followSocialPosts(id);
+}
+
+// Buffer accepts a post first and publishes it a little later, so its final
+// state has to be asked for.
+function followSocialPosts(id, attempt = 0) {
+  if (attempt >= SOCIAL_CHECK_DELAYS_MS.length) return;
+  const sending = (product) => Object.entries(product?.social?.posts || {}).filter(([, post]) => post.status === 'sending');
+  const find = () => loadProductsFromDisk().find((p) => String(p.id) === String(id));
+  if (!sending(find()).length) return;
+  setTimeout(async () => {
+    let failed = false;
+    for (const [service, { id: postId }] of sending(find())) {
+      try {
+        const { post } = await bufferQuery(
+          'query ($input: PostInput!) { post(input: $input) { status externalLink error { message } } }', { id: postId });
+        if (post.status === 'sent') setSocialPost(id, service, { id: postId, status: 'sent', url: post.externalLink || '' });
+        else if (post.status === 'error') {
+          failed = true;
+          setSocialPost(id, service, { id: postId, status: 'error', error: String(post.error?.message || 'تعذّر النشر.').slice(0, 300) });
+        }
+      } catch (e) {
+        console.error(`Checking the ${service} post of listing ${id} failed:`, e);
+      }
+    }
+    if (failed) emailOwnerAboutListing(find(), 'social-failed');
+    followSocialPosts(id, attempt + 1);
+  }, SOCIAL_CHECK_DELAYS_MS[attempt]).unref();
+}
+
+function buildListingEmail(product, kind) {
+  const e = escapeHtmlForEmail;
+  const { price, place, condition, url } = listingSummary(product);
+  const failures = socialFailures(product.social);
+  const reviewUrl = `${SITE_URL}/#review-${product.id}`;
+  const heading = {
+    published: 'إعلان جديد نُشر في موقعك',
+    review: 'إعلان جديد ينتظر مراجعتك',
+    'social-failed': 'إعلان لم يُنشر في كل حسابات التواصل',
+  }[kind];
+  const image = productImages(product).find((src) => src.startsWith('/'));
+  const posted = Object.keys(product.social?.posts || {}).filter((s) => product.social.posts[s].status !== 'error').map((s) => SOCIAL_SERVICES[s]);
+  const notes = [
+    kind === 'review' && `سبب المراجعة: ${product.adminNotes || product.aiReason || 'يحتاج إلى نظرك.'}`,
+    kind === 'published' && posted.length && `أُرسل للنشر في: ${posted.join(' و')}.`,
+    kind === 'published' && !process.env.BUFFER_API_KEY && 'لم يُنشر في حسابات التواصل لأن الربط مع Buffer غير مكتمل.',
+    ...failures,
+  ].filter(Boolean);
+  const [link, label] = kind === 'published' && !failures.length ? [url, 'افتح الإعلان'] : [reviewUrl, 'افتح صفحة الإدارة'];
+  return {
+    subject: `${heading}: ${String(product.name).replace(/\s+/g, ' ')}`,
+    html: `
+    <div dir="rtl" style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; text-align: right;">
+      <h2 style="color:#0F172A;">${heading}</h2>
+      ${image ? `<img src="${e(SITE_URL + image)}" alt="" style="width:100%; border-radius:12px;" />` : ''}
+      <p style="font-size:18px;"><strong>${e(product.name)}</strong></p>
+      <p>السعر: ${e(price)}<br />المكان: ${e(place)}<br />الحالة: ${e(condition || 'غير مكتوبة')}<br />البائع: ${e(product.sellerName)}، <span dir="ltr">${e(product.sellerPhone)}</span></p>
+      ${product.notes ? `<p style="white-space: pre-wrap;">${e(product.notes)}</p>` : ''}
+      ${notes.map((note) => `<p style="background:#FFF7ED; border-radius:12px; padding:12px;">${e(note)}</p>`).join('')}
+      <p style="text-align:center; margin: 28px 0;">
+        <a href="${e(link)}" style="background:#2563EB; color:#fff; padding:14px 28px; border-radius:999px; text-decoration:none; font-weight:bold;">${label}</a>
+      </p>
+    </div>`,
+  };
+}
+
+async function emailOwnerAboutListing(product, kind) {
+  if (!product) return;
+  if (!process.env.RESEND_API_KEY) {
+    console.warn(`RESEND_API_KEY not set — no email about listing ${product.id} (${kind}).`);
+    return;
+  }
+  try {
+    await sendEmail({ to: ownerEmail(), ...buildListingEmail(product, kind) });
+  } catch (e) {
+    console.error(`Email about listing ${product.id} failed:`, e);
+  }
+}
+
+// Called, without waiting for it, once a new or re-checked listing is saved.
+async function announceListing(product) {
+  if (product.status === 'pending') {
+    await emailOwnerAboutListing(product, 'review');
+    return;
+  }
+  if (product.status !== 'approved') return;
+  if (process.env.BUFFER_API_KEY) await postListingToSocial(product.id);
+  const latest = loadProductsFromDisk().find((p) => String(p.id) === String(product.id));
+  await emailOwnerAboutListing(latest || product, 'published');
+}
+
+function requireAdmin(req, res) {
+  const user = getAuthUser(req);
+  if (!user) { sendUnauthorized(res); return null; }
+  if (!user.isAdmin) { sendJson(res, 403, { error: 'Admin access required.' }); return null; }
+  return user;
+}
+
+async function handleIntegrationStatus(req, res) {
+  if (!requireAdmin(req, res)) return;
+  const status = {
+    email: { on: !!process.env.RESEND_API_KEY, to: ownerEmail() },
+    ai: { on: !!process.env.ANTHROPIC_API_KEY },
+    social: { on: !!process.env.BUFFER_API_KEY, accounts: [], error: '' },
+  };
+  if (status.social.on) {
+    try {
+      const { channels } = await socialAccounts();
+      status.social.accounts = channels.map((c) => ({ service: c.service, name: c.name, ok: !c.isDisconnected && !c.isLocked }));
+    } catch (e) {
+      status.social.error = String(e.message).slice(0, 300);
+    }
+  }
+  sendJson(res, 200, status);
+}
+
+async function handleTestAlert(req, res) {
+  if (!requireAdmin(req, res)) return;
+  if (!process.env.RESEND_API_KEY) { sendJson(res, 503, { error: 'RESEND_API_KEY is not set.' }); return; }
+  try {
+    await sendEmail({
+      to: ownerEmail(),
+      subject: 'تجربة تنبيه الإعلانات في Pedalex',
+      html: '<p dir="rtl" style="font-family: sans-serif;">التنبيهات تعمل. ستصلك رسالة مثل هذه عند كل إعلان جديد.</p>',
+    });
+    sendJson(res, 200, { ok: true, to: ownerEmail() });
+  } catch (e) {
+    console.error('Test alert failed:', e);
+    sendJson(res, 502, { error: String(e.message).slice(0, 300) });
+  }
+}
+
+async function handlePostToSocial(req, res, id) {
+  if (!requireAdmin(req, res)) return;
+  if (!process.env.BUFFER_API_KEY) { sendJson(res, 503, { error: 'BUFFER_API_KEY is not set.' }); return; }
+  const product = loadProductsFromDisk().find((p) => String(p.id) === String(id));
+  if (!product) { sendJson(res, 404, { error: 'Product not found' }); return; }
+  if (product.status !== 'approved') { sendJson(res, 409, { error: 'Only published listings can be posted.' }); return; }
+  if (isSocialBusy(product.social)) { sendJson(res, 409, { error: 'This listing is being posted now.' }); return; }
+  await postListingToSocial(id, { byAdmin: true });
+  const latest = loadProductsFromDisk().find((p) => String(p.id) === String(id));
+  sendJson(res, 200, { failures: socialFailures(latest?.social) });
+}
+
 async function handleCreateProduct(req, res) {
   const user = requireAccount(req, res);
   if (!user) return;
@@ -1901,6 +2255,7 @@ async function handleCreateProduct(req, res) {
   products.push(newProduct);
   saveProductsToDisk(products);
   sendJson(res, 201, newProduct);
+  announceListing(newProduct);
 }
 
 async function handleUpdateProduct(req, res, id) {
@@ -1942,7 +2297,7 @@ async function handleUpdateProduct(req, res, id) {
   // Partial merge (PATCH semantics) — callers send only the fields changing.
   // Moderation fields are admin-only, so a seller can't self-approve or clear
   // a rejection note. id/sellerId never change, regardless of who's asking.
-  const { image, images, ...otherFields } = body;
+  const { image, images, social, ...otherFields } = body;
   const sellerFields = pickFields(body, [...SELLER_CONTENT_FIELDS, ...SELLER_CONTACT_FIELDS, 'availability']);
   const changes = user.isAdmin ? { ...otherFields, ...sellerFields } : sellerFields;
   const updated = { ...product, ...changes, id: product.id, sellerId: product.sellerId };
@@ -1984,10 +2339,21 @@ async function handleUpdateProduct(req, res, id) {
     sendJson(res, 404, { error: 'Product not found' });
     return;
   }
+  if (latest[latestIdx].social) updated.social = latest[latestIdx].social;
   latest[latestIdx] = updated;
   saveProductsToDisk(latest);
   deleteImages(oldImages.filter((src) => !productImages(updated).includes(src)));
-  sendJson(res, 200, updated);
+  sendJson(res, 200, productForViewer(updated, user));
+  // Newly published, or sent (back) to the queue by its seller's edit.
+  const published = updated.status === 'approved' && (product.status || 'approved') !== 'approved';
+  if (user.isAdmin) {
+    if (published && process.env.BUFFER_API_KEY) {
+      postListingToSocial(updated.id).then(() => {
+        const now = loadProductsFromDisk().find((p) => String(p.id) === String(updated.id));
+        if (socialFailures(now?.social).length) emailOwnerAboutListing(now, 'social-failed');
+      });
+    }
+  } else if (published || (contentChanged && updated.status === 'pending')) announceListing(updated);
 }
 
 async function handleDeleteProduct(req, res, id) {
@@ -2426,6 +2792,11 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (req.method === 'GET' && urlPath === '/api/admin/integrations') { handleIntegrationStatus(req, res); return; }
+  if (req.method === 'POST' && urlPath === '/api/admin/test-alert') { handleTestAlert(req, res); return; }
+  const socialMatch = urlPath.match(/^\/api\/products\/([^/]+)\/social$/);
+  if (req.method === 'POST' && socialMatch) { handlePostToSocial(req, res, socialMatch[1]); return; }
+
   const productMatch = urlPath.match(/^\/api\/products(?:\/([^/]+))?$/);
   if (productMatch) {
     const id = productMatch[1];
@@ -2482,5 +2853,7 @@ server.listen(PORT, HOST, () => {
       ? '  ✓ ANTHROPIC_API_KEY is set — chat widget is live.'
       : '  ⚠ ANTHROPIC_API_KEY is not set — chat widget will return an error until it is.'
   );
+  // Posts that were still on their way when the server last stopped.
+  if (process.env.BUFFER_API_KEY) loadProductsFromDisk().forEach((p) => followSocialPosts(p.id));
   console.log('Press Ctrl+C to stop.');
 });
