@@ -1977,6 +1977,8 @@ function socialCaption(product) {
     notes,
     `التفاصيل والتواصل مع البائع على الموقع:\n${url.replace(/^https?:\/\//, '')}`,
     `#Pedalex #دراجات_هوائية #دراجات_مستعملة #${GULF_COUNTRIES[countryCodeOf(product)].nameAr} #الخليج`,
+    // The owner wants every post to end with the site's address.
+    `الموقع: ${SITE_URL.replace(/^https?:\/\//, '')}`,
   ].filter(Boolean).join('\n\n');
 }
 
