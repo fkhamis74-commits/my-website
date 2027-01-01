@@ -1408,6 +1408,8 @@
 
     .integration-list { list-style: none; padding: 0; margin: 0 0 16px; line-height: 2; overflow-wrap: anywhere; }
     .integration-list li { display: flex; }
+    /* .user-dropdown-trigger's own display would otherwise beat .is-hidden. */
+    .user-dropdown-trigger.is-hidden { display: none; }
     .social-result { font-size: 0.82rem; margin-top: 4px; overflow-wrap: anywhere; }
     .social-result button { margin-top: 4px; }
 
@@ -4239,6 +4241,7 @@
         <div class="admin-section">
           <h2 data-i18n="integrationsTitle">التنبيهات وحسابات التواصل</h2>
           <ul class="integration-list" id="integrationList"></ul>
+          <p class="muted-text" id="serverStartedAt"></p>
           <button class="btn btn-auto" id="testAlertBtn" onclick="sendTestAlert()" data-i18n="testAlertButton">أرسل لي تنبيها تجريبيا</button>
         </div>
 
@@ -4913,6 +4916,9 @@
         integrationAiOn: 'الفحص التلقائي مفعّل',
         integrationAiOff: 'الفحص التلقائي متوقف: كل الإعلانات تنتظر مراجعتك',
         integrationSocialOff: 'النشر في حسابات التواصل متوقف: أضف BUFFER_API_KEY في Render',
+        integrationKeyEmpty: 'النشر في حسابات التواصل متوقف: BUFFER_API_KEY موجود في Render لكن قيمته فارغة',
+        integrationKeyName: 'النشر في حسابات التواصل متوقف: غيّر اسم المتغير «{name}» في Render إلى BUFFER_API_KEY',
+        serverStartedAt: 'آخر تشغيل للموقع: {time}. أي متغير تضيفه في Render بعد هذا الوقت لا يُقرأ إلا بعد نشر جديد.',
         integrationSocialError: 'تعذّر الاتصال بـ Buffer: {error}',
         integrationAccountOn: '{service} متصل: {name}',
         integrationAccountOff: '{service} غير متصل: أعد ربط {name} في Buffer',
@@ -5439,6 +5445,9 @@
         integrationAiOn: 'Automatic check is on',
         integrationAiOff: 'Automatic check is off: every listing waits for your review',
         integrationSocialOff: 'Social posting is off: add BUFFER_API_KEY in Render',
+        integrationKeyEmpty: 'Social posting is off: BUFFER_API_KEY is in Render but has no value',
+        integrationKeyName: 'Social posting is off: rename the variable "{name}" in Render to BUFFER_API_KEY',
+        serverStartedAt: 'Site last started: {time}. A variable added in Render after that is only read after a new deploy.',
         integrationSocialError: 'Could not reach Buffer: {error}',
         integrationAccountOn: '{service} connected: {name}',
         integrationAccountOff: '{service} disconnected: reconnect {name} in Buffer',
@@ -8186,18 +8195,24 @@
       try {
         const res = await fetch(`${API_BASE}/api/admin/integrations`, { headers: authHeaders() });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const { email, ai, social } = await res.json();
+        const { email, ai, social, startedAt } = await res.json();
         socialOn = social.on;
         const lines = [
           [email.on, email.on ? tf('integrationEmailOn', { to: email.to }) : t('integrationEmailOff')],
           [ai.on, ai.on ? t('integrationAiOn') : t('integrationAiOff')],
         ];
-        if (!social.on) lines.push([false, t('integrationSocialOff')]);
+        if (!social.on) {
+          const { empty, similarName } = social.keyProblem || {};
+          lines.push([false, empty ? t('integrationKeyEmpty') : similarName ? tf('integrationKeyName', { name: similarName }) : t('integrationSocialOff')]);
+        }
         else if (social.error) lines.push([false, tf('integrationSocialError', { error: social.error })]);
         social.accounts.forEach(({ service, name, ok }) => {
           lines.push([ok, tf(ok ? 'integrationAccountOn' : 'integrationAccountOff', { service: t(SOCIAL_SERVICE_KEYS[service]), name })]);
         });
         show(lines);
+        document.getElementById('serverStartedAt').textContent = tf('serverStartedAt', {
+          time: new Date(startedAt).toLocaleString(currentLanguage === 'ar' ? 'ar-AE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }),
+        });
       } catch (e) {
         console.error('Error checking integrations:', e);
         show([[false, t('integrationsFailed')]]);

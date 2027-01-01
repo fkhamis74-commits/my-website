@@ -1877,6 +1877,18 @@ const SOCIAL_STUCK_AFTER_MS = 10 * 60_000;
 const SOCIAL_CHECK_DELAYS_MS = [60_000, 180_000, 600_000, 1_800_000];
 const CONDITION_NAMES = { excellent: 'ممتازة', good: 'جيدة', acceptable: 'مقبولة' };
 
+// Keys pasted into a settings page easily pick up spaces or line breaks.
+if (process.env.BUFFER_API_KEY) process.env.BUFFER_API_KEY = process.env.BUFFER_API_KEY.trim();
+const SERVER_STARTED_AT = new Date().toISOString();
+
+// Why there is no key, for the admin page: the variable is there but empty, or
+// a similar one has another name. Only names are looked at, never values.
+function bufferKeyProblem() {
+  if (process.env.BUFFER_API_KEY) return null;
+  if ('BUFFER_API_KEY' in process.env) return { empty: true };
+  return { similarName: Object.keys(process.env).find((name) => /buffer(?!ed)/i.test(name)) || '' };
+}
+
 function ownerEmail() {
   return process.env.CONTACT_TO_EMAIL || 'pedalexbikes@gmail.com';
 }
@@ -2175,7 +2187,8 @@ async function handleIntegrationStatus(req, res) {
   const status = {
     email: { on: !!process.env.RESEND_API_KEY, to: ownerEmail() },
     ai: { on: !!process.env.ANTHROPIC_API_KEY },
-    social: { on: !!process.env.BUFFER_API_KEY, accounts: [], error: '' },
+    social: { on: !!process.env.BUFFER_API_KEY, keyProblem: bufferKeyProblem(), accounts: [], error: '' },
+    startedAt: SERVER_STARTED_AT,
   };
   if (status.social.on) {
     try {
