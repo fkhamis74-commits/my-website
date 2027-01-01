@@ -4916,6 +4916,7 @@
         integrationAiOn: 'الفحص التلقائي مفعّل',
         integrationAiOff: 'الفحص التلقائي متوقف: كل الإعلانات تنتظر مراجعتك',
         integrationSocialOff: 'النشر في حسابات التواصل متوقف: أضف BUFFER_API_KEY في Render',
+        integrationKeyInvalid: 'النشر في حسابات التواصل متوقف: القيمة الموجودة في BUFFER_API_KEY ليست مفتاحا صحيحا. انسخ المفتاح نفسه من Buffer، وليس أسماء الصلاحيات، والصقه كاملا بلا مسافات أو أسطر.',
         integrationKeyEmpty: 'النشر في حسابات التواصل متوقف: BUFFER_API_KEY موجود في Render لكن قيمته فارغة',
         integrationKeyName: 'النشر في حسابات التواصل متوقف: غيّر اسم المتغير «{name}» في Render إلى BUFFER_API_KEY',
         serverStartedAt: 'آخر تشغيل للموقع: {time}. أي متغير تضيفه في Render بعد هذا الوقت لا يُقرأ إلا بعد نشر جديد.',
@@ -5445,6 +5446,7 @@
         integrationAiOn: 'Automatic check is on',
         integrationAiOff: 'Automatic check is off: every listing waits for your review',
         integrationSocialOff: 'Social posting is off: add BUFFER_API_KEY in Render',
+        integrationKeyInvalid: 'Social posting is off: the value in BUFFER_API_KEY is not a valid key. Copy the key itself from Buffer, not the scope names, and paste it whole with no spaces or line breaks.',
         integrationKeyEmpty: 'Social posting is off: BUFFER_API_KEY is in Render but has no value',
         integrationKeyName: 'Social posting is off: rename the variable "{name}" in Render to BUFFER_API_KEY',
         serverStartedAt: 'Site last started: {time}. A variable added in Render after that is only read after a new deploy.',
@@ -8202,8 +8204,8 @@
           [ai.on, ai.on ? t('integrationAiOn') : t('integrationAiOff')],
         ];
         if (!social.on) {
-          const { empty, similarName } = social.keyProblem || {};
-          lines.push([false, empty ? t('integrationKeyEmpty') : similarName ? tf('integrationKeyName', { name: similarName }) : t('integrationSocialOff')]);
+          const { empty, invalid, similarName } = social.keyProblem || {};
+          lines.push([false, invalid ? t('integrationKeyInvalid') : empty ? t('integrationKeyEmpty') : similarName ? tf('integrationKeyName', { name: similarName }) : t('integrationSocialOff')]);
         }
         else if (social.error) lines.push([false, tf('integrationSocialError', { error: social.error })]);
         social.accounts.forEach(({ service, name, ok }) => {

@@ -1878,13 +1878,19 @@ const SOCIAL_CHECK_DELAYS_MS = [60_000, 180_000, 600_000, 1_800_000];
 const CONDITION_NAMES = { excellent: 'ممتازة', good: 'جيدة', acceptable: 'مقبولة' };
 
 // Keys pasted into a settings page easily pick up spaces or line breaks.
+// Something that can't be a key at all, such as the list of scope names, counts
+// as no key: sending it would fail with an error that quotes it.
 if (process.env.BUFFER_API_KEY) process.env.BUFFER_API_KEY = process.env.BUFFER_API_KEY.trim();
+const bufferKeyInvalid = !!process.env.BUFFER_API_KEY &&
+  (!/^[\x21-\x7e]{16,}$/.test(process.env.BUFFER_API_KEY) || /(?:account|posts|assets|ideas):(?:read|write)/.test(process.env.BUFFER_API_KEY));
+if (bufferKeyInvalid) delete process.env.BUFFER_API_KEY;
 const SERVER_STARTED_AT = new Date().toISOString();
 
 // Why there is no key, for the admin page: the variable is there but empty, or
 // a similar one has another name. Only names are looked at, never values.
 function bufferKeyProblem() {
   if (process.env.BUFFER_API_KEY) return null;
+  if (bufferKeyInvalid) return { invalid: true };
   if ('BUFFER_API_KEY' in process.env) return { empty: true };
   return { similarName: Object.keys(process.env).find((name) => /buffer(?!ed)/i.test(name)) || '' };
 }
@@ -1893,8 +1899,22 @@ function ownerEmail() {
   return process.env.CONTACT_TO_EMAIL || 'pedalexbikes@gmail.com';
 }
 
+// Errors from here are logged, stored on listings and shown to admins, so the
+// key is taken out of them first.
+async function bufferFetch(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch (e) {
+    throw new Error(`Buffer: ${withoutBufferKey(e.cause?.message || e.message)}`);
+  }
+}
+
+function withoutBufferKey(text) {
+  return String(text).replaceAll(process.env.BUFFER_API_KEY, '***');
+}
+
 async function bufferQuery(query, input) {
-  const res = await fetch('https://api.buffer.com', {
+  const res = await bufferFetch('https://api.buffer.com', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.BUFFER_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, variables: input ? { input } : {} }),
@@ -1902,7 +1922,7 @@ async function bufferQuery(query, input) {
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || body.errors?.length || !body.data) {
-    throw new Error(`Buffer ${res.status}: ${body.errors?.[0]?.message || body.message || 'unexpected response'}`);
+    throw new Error(`Buffer ${res.status}: ${withoutBufferKey(body.errors?.[0]?.message || body.message || 'unexpected response')}`);
   }
   return body.data;
 }
@@ -1946,7 +1966,7 @@ async function socialImage(address) {
 
 async function uploadToBuffer(jpeg, filename, organizationId) {
   const b64 = (text) => Buffer.from(text).toString('base64');
-  const res = await fetch('https://uploads.buffer.com/uploads', {
+  const res = await bufferFetch('https://uploads.buffer.com/uploads', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${process.env.BUFFER_API_KEY}`,
@@ -1959,7 +1979,7 @@ async function uploadToBuffer(jpeg, filename, organizationId) {
     signal: AbortSignal.timeout(60_000),
   });
   const asset = await res.json().catch(() => ({}));
-  if (!res.ok || !asset.id) throw new Error(`Buffer upload ${res.status}: ${asset.message || asset.error || 'unexpected response'}`);
+  if (!res.ok || !asset.id) throw new Error(`Buffer upload ${res.status}: ${withoutBufferKey(asset.message || asset.error || 'unexpected response')}`);
   return asset.id;
 }
 
